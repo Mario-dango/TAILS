@@ -30,7 +30,7 @@ Buscar `\TODO{` en el proyecto (Ctrl+Shift+F en Overleaf). Quedan por completar:
 - Duración de la ISR de TIM2 (opcional, osciloscopio; método descripto en el Anexo C.4).
 
 Resueltos en esta revisión (ya no son `\TODO`):
-- R_CS = 0,1 Ω y V_REF por eje (X 610 mV, Y 813 mV, Z 623 mV) → 3.3.
+- R_CS = 0,1 Ω y V_REF por eje (X 601 mV, Y 813 mV, Z 623 mV) → 3.3.
 - Relaciones de transmisión (X 5,68; Y 2,47; Z 2,47; pinza 1,60) → 3.10, y rango/resolución articular → 7.3.
 - Tiempos de homing medidos (Y 3,53 s, Z 1,19 s, X 10,87 s; total 15,59 s) → 5.6 y 7.3.
 - El KIA7805 lleva disipador → Anexo C.1.

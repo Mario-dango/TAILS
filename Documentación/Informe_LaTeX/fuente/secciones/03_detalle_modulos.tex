@@ -8,8 +8,8 @@ El detalle completo está en las hojas de datos citadas.
 \subsection{Controlador: STM32F103C8T6 (\emph{Blue Pill})}
 Microcontrolador de 32 bits con núcleo ARM Cortex-M3 de STMicroelectronics~\cite{stm32ds,rm0008}:
 \SI{64}{\kilo\byte} de Flash, \SI{20}{\kilo\byte} de SRAM, frecuencia máxima de
-\SI{72}{\mega\hertz}, 4 temporizadores de 16 bits, controlador de interrupciones NVIC con
-controlador de interrupciones externas EXTI (\emph{External Interrupt}), interfaces
+\SI{72}{\mega\hertz}, 4 temporizadores de 16 bits, un controlador de interrupciones anidadas
+(NVIC) junto con un módulo de interrupciones externas (EXTI, \emph{External Interrupt}), interfaces
 I\textsuperscript{2}C, SPI, USART y un periférico USB 2.0
 \emph{Full Speed} nativo. La placa \emph{Blue Pill} incorpora un cristal de \SI{8}{\mega\hertz},
 regulador de \SI{3,3}{\volt}, conector micro-USB (conectado a PA11/PA12) y el LED de usuario en
@@ -25,32 +25,33 @@ EXTI para asignar una interrupción independiente a cada sensor.
 % ------------------------------------------------------------
 \subsection{Motores paso a paso}
 Los tres ejes se accionan con motores paso a paso de tamaño NEMA~17 (\SI{42}{\milli\meter})
-recuperados de fotocopiadoras fuera de servicio: dos bipolares y uno unipolar, este último
-adaptado para funcionar como bipolar (se dejan sin conectar las tomas centrales de sus
-bobinados, de modo que cada fase se excita completa con polaridad reversible). La
-Tabla~\ref{tab:motores} resume los datos de las hojas de datos disponibles.
+recuperados de fotocopiadoras fuera de servicio. Dos son bipolares (ejes Y y Z) y el tercero
+(eje X) es de seis hilos adaptado para funcionar como bipolar: se dejan sin conectar las tomas
+centrales de sus bobinados, de modo que cada fase se excita completa con polaridad reversible.
+La Tabla~\ref{tab:motores} resume los modelos relevados de la chapa de cada unidad.
 
 \begin{table}[H]
 \centering\small
-\caption{Motores paso a paso utilizados.}\label{tab:motores}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.6cm} cccc@{}}
+\caption{Motores paso a paso utilizados, según la chapa de cada unidad.}\label{tab:motores}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.0cm} c c@{}}
 \toprule
-\textbf{Modelo} & \textbf{Tipo} & \textbf{Paso} & \textbf{Corriente} & \textbf{Resist.} & \textbf{Torque ret.}\\
+\textbf{Eje} & \textbf{Modelo (P/N en chapa)} & \textbf{Tipo} & \textbf{Hilos} & \textbf{Paso}\\
 \midrule
-NMB 17PM-K049U~\cite{nmb17pm} & Híbrido, unipolar (6 hilos) & \ang{1,8} & \SI{1}{\ampere} & \SI{3,1}{\ohm} & \SI{200}{\milli\newton\meter}\\
-NMB PM42L-048~\cite{nmbpm42} & Imán permanente, bipolar & \ang{7,5} & \SI{0,6}{\ampere} & \SI{7}{\ohm} & ---\\
-\TODO{modelo del 2.º bipolar} & Bipolar & \ang{1,8} & --- & --- & ---\\
+X (base)   & FH0-1589\,\ldots{} (serie FH)                 & Recuperado, adaptado a bipolar & 6 & \ang{1,8}\\
+Y (hombro) & Minebea 17PM-J344-G2VS (P/N FK2-8204-01)      & Híbrido, bipolar               & 4 & \ang{1,8}\\
+Z (codo)   & Minebea-Matsushita 17PU-FL2-3265 (H502-P5VS)  & Imán permanente, bipolar       & 4 & \ang{7,5}$^{\dagger}$\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\TODO{Confirmar qué motor acciona cada eje y completar la tabla (pendiente de relevar el modelo
-exacto). Datos provisionales anotados en el relevamiento: el motor unipolar (adaptado a bipolar)
-estaría en el eje X (base), mientras que los ejes Y y Z llevarían los dos motores bipolares.
-Marcas parciales registradas: ``17PM / J344 / G2VS'' y ``17PU / H502 / P5VS''. El firmware trata
-X (base) e Y (hombro) como motores de \ang{1,8} (200 pasos/vuelta) y Z (codo) como de \ang{3,75}
-(medio paso de un motor de \ang{7,5}, 48 pasos/vuelta); verificar el paso real de Z contra su
-hoja de datos.}
+\noindent{\small$^{\dagger}$Paso nominal del motor. El firmware opera el eje Z a \ang{3,75}
+(medio paso de un motor de \ang{7,5}), valor con el que se calcula su resolución articular en la
+Sección~\ref{sec:resultados}; los ejes X e Y se operan a paso completo (\ang{1,8}, 200 pasos/vuelta).
+La única chapa con datos eléctricos es la del eje~X (\SI{4,1}{\volt}, \SI{1,8}{\watt}); la corriente
+de fase de cada eje se fija por \emph{chopper} en el A4988 (\SI{0,75}{\ampere} en X, \SI{1,02}{\ampere}
+en Y y \SI{0,78}{\ampere} en Z). En \texttt{Documentación/datasheets/} se incluyen hojas de datos de
+motores de las mismas familias (NMB 17PM-K049U y PM42L-048)~\cite{nmb17pm,nmbpm42} a modo de
+referencia.}
 
 \fig[0.7\textwidth]{motores}{Motores paso a paso recuperados utilizados en el proyecto.}{fig:motores}{fotos de \texttt{Documentación/Fotos/motores}}
 
@@ -86,8 +87,8 @@ cada eje, y la corriente máxima por fase resultante, son:
 \toprule
  & \textbf{Eje X (base)} & \textbf{Eje Y (hombro)} & \textbf{Eje Z (codo)}\\
 \midrule
-$V_{\mathrm{REF}}$       & \SI{610}{\milli\volt} & \SI{813}{\milli\volt} & \SI{623}{\milli\volt}\\
-$I_{\max}$ por fase      & \SI{0,76}{\ampere}    & \SI{1,02}{\ampere}    & \SI{0,78}{\ampere}\\
+$V_{\mathrm{REF}}$       & \SI{601}{\milli\volt} & \SI{813}{\milli\volt} & \SI{623}{\milli\volt}\\
+$I_{\max}$ por fase      & \SI{0,75}{\ampere}    & \SI{1,02}{\ampere}    & \SI{0,78}{\ampere}\\
 \bottomrule
 \end{tabular}
 \end{center}
