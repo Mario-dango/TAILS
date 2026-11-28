@@ -78,6 +78,7 @@ typedef struct {
     volatile int targetVelocity;  // Velocidad Objetivo (compartido con ISR TIM2)
     int minVelocity;     // Velocidad de Arranque
     int accelRate;       // Tasa de aceleración
+    int maxVelocity;     // Tope de velocidad del eje (pps). 0 = sin tope.
     int stepsToDecel;    // Cálculo interno
 } StepperMotor;
 

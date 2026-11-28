@@ -43,6 +43,20 @@ __attribute__((weak)) void Motor_HomingTick(void) { }
 #define DEFAULT_MIN_VEL  50   // 50 Hz de arranque (evita resonancia baja)
 #define DEFAULT_ACCEL    5    // Aumentar 5 Hz por cada paso dado
 
+// --- LIMITES DINAMICOS POR EJE (MODO PRUEBA DE PERDIDA DE PASOS) ---
+// X (reduccion 5,68, no pelea gravedad) tolera velocidad/aceleracion altas y no
+// pierde pasos. Y y Z (reduccion 2,47, levantan el brazo contra gravedad) si: se
+// les baja la aceleracion -que en carreras cortas FIJA el pico de velocidad- y se
+// les pone un tope. Subir de a poco hasta el limite en que vuelva a saltar.
+#define MAX_VEL_X 1000
+#define MAX_VEL_Y  300
+#define MAX_VEL_Z  150
+#define ACCEL_X      5
+#define ACCEL_Y      2
+#define ACCEL_Z      1
+static const int AXIS_MAX_VEL[NUM_MOTORS] = { MAX_VEL_X, MAX_VEL_Y, MAX_VEL_Z };
+static const int AXIS_ACCEL[NUM_MOTORS]   = { ACCEL_X,   ACCEL_Y,   ACCEL_Z   };
+
 // --- CONFIGURACIÓN DE HOMING ---
 #define SPEED_STD       60  // Hz para Y y X (1.8°)
 #define SPEED_FAST      30  // Hz para Z (3.75°)
@@ -62,7 +76,8 @@ uint8_t IsSensorPressed(int motorIndex);
 void Motor_Init(void) {
     for (int i = 0; i < NUM_MOTORS; i++) {
         motors[i].minVelocity = DEFAULT_MIN_VEL;
-        motors[i].accelRate = DEFAULT_ACCEL;
+        motors[i].accelRate = AXIS_ACCEL[i];       // aceleracion por eje
+        motors[i].maxVelocity = AXIS_MAX_VEL[i];   // tope de velocidad por eje
         motors[i].velocity = 0;
         motors[i].targetVelocity = 0;
         motors[i].stopFlag = 1;
@@ -111,6 +126,11 @@ void moveMotors(StepperMotor *motor, int *newPosition, int *velocity) {
         // usamos la mínima para evitar bloqueos, a menos que sea 0 (stop).
         if (*velocity > 0 && *velocity < motor->minVelocity) {
             motor->targetVelocity = motor->minVelocity;
+        }
+
+        // Tope de velocidad por eje: limita Y/Z sin frenar X. 0 = sin tope.
+        if (motor->maxVelocity > 0 && motor->targetVelocity > motor->maxVelocity) {
+            motor->targetVelocity = motor->maxVelocity;
         }
     }
 
@@ -388,8 +408,8 @@ int HomingMotors(uint8_t* hmX, uint8_t* hmY, uint8_t* hmZ) {
         motors[i].newPosition = 0;
         motors[i].stopFlag = 1;        // STOP
 
-        // Restaurar aceleración normal
-        motors[i].accelRate = DEFAULT_ACCEL;
+        // Restaurar aceleración por eje (no pisar el valor por eje con el global)
+        motors[i].accelRate = AXIS_ACCEL[i];
         motors[i].minVelocity = DEFAULT_MIN_VEL;
     }
 
