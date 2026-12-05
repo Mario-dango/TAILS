@@ -9,6 +9,7 @@ from PyQt5.QtWidgets import QMessageBox
 # Recorrido real de cada eje, en pasos. Es la misma fuente de verdad que usa la
 # validación de la tabla de rutina y el visualizador del panel izquierdo.
 from view.ui_widgets import RANGO_X, RANGO_Y, RANGO_Z
+from view.tab_calibration import ANGULO_MIN, ANGULO_MAX
 
 # Tope de cada eje para el jogging. El final de carrera sólo protege el extremo
 # de HOME: del otro lado no había nada, ni acá ni en el firmware, y el brazo
@@ -33,13 +34,11 @@ class MovementManager:
         self.view.chk_enable.toggled.connect(self.handle_enable_motor)
         
         # --- CONFIG GARRA (Ángulos) ---
-        # Usamos lambdas para capturar el texto de los inputs al momento del click
+        # Usamos lambdas para leer el texto de los inputs al momento del click
         self.view.btn_set_open.clicked.connect(
-            lambda: self.send_cmd(f":-A{self.view.input_angle_open.text()}")
-        )
+            lambda: self.send_grip_angle('A', self.view.input_angle_open, "apertura"))
         self.view.btn_set_close.clicked.connect(
-            lambda: self.send_cmd(f":-P{self.view.input_angle_close.text()}")
-        )
+            lambda: self.send_grip_angle('P', self.view.input_angle_close, "cierre"))
 
         # --- JOGGING (Movimiento Manual) ---
         # Conectamos cada flecha a la función genérica handle_jog
@@ -134,6 +133,23 @@ class MovementManager:
         self.app.gripper_state = action
         cmd = f":#{action}" 
         self.send_cmd(cmd)
+
+    def send_grip_angle(self, letra, campo, nombre):
+        """Envía :-A / :-P sólo si el ángulo es un entero entre 0 y 180.
+
+        El firmware lee el número con atoi() y lo pasa a uint16_t: un valor
+        negativo daba la vuelta (-10 -> 65526) y el servo terminaba en 180°.
+        """
+        texto = campo.text().strip()
+        try:
+            angulo = int(texto)
+        except ValueError:
+            angulo = None
+        if angulo is None or not ANGULO_MIN <= angulo <= ANGULO_MAX:
+            self.log("ERROR", "Ángulo de %s inválido (%r): debe ser un entero de %d a %d."
+                     % (nombre, texto, ANGULO_MIN, ANGULO_MAX))
+            return
+        self.send_cmd(f":-{letra}{angulo}")
 
     def handle_home(self):
         """Ejecuta la secuencia de Homing físico"""

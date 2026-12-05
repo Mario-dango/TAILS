@@ -17,24 +17,46 @@ Expone: btn_home, btn_setzero, input_angle_open, btn_set_open,
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
                              QLineEdit, QLabel, QCheckBox, QFrame)
 from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QIntValidator
 from view.ui_widgets import SectionCard, GripRange
+
+# Rango que acepta el servo de la garra, en grados.
+ANGULO_MIN, ANGULO_MAX = 0, 180
+
+
+class ActionButton(QPushButton):
+    """Botón grande de dos líneas: acción + comando serial.
+
+    El texto se dibuja con dos QLabel internos, no con el texto propio del
+    QPushButton. Por eso hay que cambiarlo con set_title(): un setText() pinta
+    el texto del botón ENCIMA de las etiquetas y se superponen.
+    """
+
+    def __init__(self, title, command, tooltip):
+        super().__init__()
+        self.setMinimumHeight(56)
+        self.setToolTip(tooltip)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(52, 8, 12, 8)
+        lay.setSpacing(3)
+        self.lbl_title = QLabel(title)
+        self.lbl_title.setStyleSheet(
+            "font-size:17px;font-weight:600;color:#e6e9ec;background:transparent;")
+        self.lbl_command = QLabel(command)
+        self.lbl_command.setStyleSheet(
+            "font-family:'IBM Plex Mono';font-size:14px;color:#6b757e;background:transparent;")
+        lay.addWidget(self.lbl_title)
+        lay.addWidget(self.lbl_command)
+
+    def set_title(self, title):
+        self.lbl_title.setText(title)
+
+    def title(self):
+        return self.lbl_title.text()
 
 
 def _action(title, command, tooltip):
-    """Botón grande de dos líneas: acción + comando serial."""
-    b = QPushButton()
-    b.setMinimumHeight(56)
-    b.setToolTip(tooltip)
-    lay = QVBoxLayout(b)
-    lay.setContentsMargins(52, 8, 12, 8)
-    lay.setSpacing(3)
-    t = QLabel(title)
-    t.setStyleSheet("font-size:17px;font-weight:600;color:#e6e9ec;background:transparent;")
-    c = QLabel(command)
-    c.setStyleSheet("font-family:'IBM Plex Mono';font-size:14px;color:#6b757e;background:transparent;")
-    lay.addWidget(t)
-    lay.addWidget(c)
-    return b
+    return ActionButton(title, command, tooltip)
 
 
 class CalibrationTab(QWidget):
@@ -109,6 +131,12 @@ class CalibrationTab(QWidget):
         self.btn_set_close = QPushButton("Set cierre  :-P")
         self.btn_set_close.setToolTip("Setear el cierre de la garra.")
 
+        # Sólo enteros de 0 a 180: el validador ni deja tipear el signo menos.
+        for campo in (self.input_angle_open, self.input_angle_close):
+            campo.setValidator(QIntValidator(ANGULO_MIN, ANGULO_MAX, campo))
+            campo.setMaxLength(3)
+            campo.setToolTip("Ángulo del servo, de %d a %d°." % (ANGULO_MIN, ANGULO_MAX))
+
         for label, field, button in (("Ángulo abierto", self.input_angle_open, self.btn_set_open),
                                      ("Ángulo cerrado", self.input_angle_close, self.btn_set_close)):
             block = QVBoxLayout()
@@ -155,7 +183,7 @@ class CalibrationTab(QWidget):
     def _sync_range(self):
         def val(w, d):
             try:
-                return max(0, min(180, int(float(w.text()))))
+                return max(ANGULO_MIN, min(ANGULO_MAX, int(float(w.text()))))
             except ValueError:
                 return d
         self.grip_range.set_range(val(self.input_angle_close, 0),

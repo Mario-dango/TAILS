@@ -295,7 +295,10 @@ class ConnectionManager:
         """
         btn = self.view.btn_home
         btn.setProperty("variant", "success" if calibrado else "home")
-        btn.setText("HOME OK (:-H)" if calibrado else "HOME ALL (:-H)")
+        # btn_home es un ActionButton: su texto vive en etiquetas internas y el
+        # comando ':-H' ya figura en la segunda línea. Un setText() dibujaba
+        # "HOME OK (:-H)" superpuesto a esas etiquetas.
+        btn.set_title("HOME OK" if calibrado else "HOME ALL")
         btn.style().unpolish(btn)
         btn.style().polish(btn)
 

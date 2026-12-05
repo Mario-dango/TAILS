@@ -219,6 +219,12 @@ uint8_t Robot_ModoCalibracion(void){
       // 3. CONFIGURAR APERTURA GARRA (:-A120)
       else if (buffer_rx[2] == 'A'){
           int angulo = atoi(&buffer_rx[3]);
+          // Un negativo pasado a uint16_t da la vuelta (-10 -> 65526) y el
+          // driver lo recortaba a 180: el servo iba al extremo opuesto.
+          if (angulo < 0 || angulo > 180) {
+              USB_Print("ERROR: angulo fuera de rango (0-180)\r\n");
+              return 0;
+          }
           Gripper_SetOpenAngle((uint16_t)angulo);
 
           sprintf(buffer_tx, "Config. Apertura: %d grados\r\n", angulo);
@@ -229,6 +235,10 @@ uint8_t Robot_ModoCalibracion(void){
       // 4. CONFIGURAR CIERRE GARRA (:-P90)
       else if (buffer_rx[2] == 'P'){
           int angulo = atoi(&buffer_rx[3]);
+          if (angulo < 0 || angulo > 180) {
+              USB_Print("ERROR: angulo fuera de rango (0-180)\r\n");
+              return 0;
+          }
           Gripper_SetClosedAngle((uint16_t)angulo);
 
           sprintf(buffer_tx, "Config. Cierre: %d grados\r\n", angulo);
