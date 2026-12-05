@@ -94,12 +94,11 @@ automatizadas con \texttt{pytest} y \texttt{pytest-qt}~\cite{pytestqt}:
         detención), la telemetría (LEDs de sensores, destellos WAIT/FINISH, recorte a límites) y
         el contrato de nombres entre la Vista y el Controlador.
   \item \textbf{Emulador de hardware} (\texttt{mock\_stm32.py}): un STM32 simulado sobre un
-        puerto COM virtual que responde con telemetría, para pruebas exploratorias.
+        puerto COM virtual que responde con telemetría, para usar la interfaz sin el robot
+        conectado.
 \end{itemize}
-Se complementó con un plan de pruebas manuales sobre el hardware real (22 casos, resumidos en
-el Anexo~\ref{anx:pruebas}): conexión y desconexión, \emph{homing} y su falla, límites
-articulares por interfaz y por firmware, parada por software y por botón, rearme, panel de
-test, integridad de rutinas y tiempos de espera.
+En la última ejecución se aprobaron las 103 pruebas. El detalle por funcionalidad está en el
+Anexo~\ref{anx:pruebas}.
 
 \subsection{Etapa 5: ensayo eléctrico de consumo}
 Con el medidor de tensión y corriente de la fuente se registró el consumo en distintos

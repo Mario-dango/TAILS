@@ -23,11 +23,14 @@ La lista completa y el origen sugerido de cada imagen están en `figuras/LEEME.m
 
 ## Pendientes (texto en rojo "[PENDIENTE: ...]")
 Buscar `\TODO{` en el proyecto (Ctrl+Shift+F en Overleaf). Quedan por completar:
-- Modelo exacto de cada motor y qué motor acciona cada eje (y si Z usa medio paso). Datos
-  provisionales ya anotados en el `\TODO` de la tabla de motores (sección 3.2).
-- Repetibilidad (método propuesto en 7.3) y alcance / área de trabajo en mm.
-- Resultados del plan de pruebas (Anexo D) y resumen de `pytest`.
+- Foto del medidor durante el ensayo de consumo y, si es posible, la tensión bajo carga (sección 6).
 - Duración de la ISR de TIM2 (opcional, osciloscopio; método descripto en el Anexo C.4).
+- Dos imágenes pendientes: `ensayo_rutina` (sección 6) y `resultado_final` (sección 7).
+
+Eliminados a pedido (ya no figuran en el informe): la métrica de repetibilidad con su
+método de medición, la fila de alcance / área de trabajo de la tabla de especificaciones, y el
+plan de pruebas manuales (22 casos sin realizar). El Anexo D ahora documenta solo las pruebas
+automatizadas, con el resultado de la última ejecución (103/103 aprobadas).
 
 Resueltos en esta revisión (ya no son `\TODO`):
 - R_CS = 0,1 Ω y V_REF por eje (X 601 mV, Y 813 mV, Z 623 mV) → 3.3.

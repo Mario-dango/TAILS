@@ -1,46 +1,46 @@
 % ============================================================
-\section{Plan de pruebas}\label{anx:pruebas}
+\section{Pruebas automatizadas}\label{anx:pruebas}
 % ============================================================
-Resumen del plan de pruebas manuales sobre el hardware real. El detalle de cada caso está en el
-archivo \texttt{interfaz/tests/manual/test\_plan.md} del repositorio. \TODO{completar la columna ``Resultado'' con el resultado de la última corrida.}
+La interfaz de PC se verificó con una batería de pruebas automatizadas escritas con
+\texttt{pytest} y \texttt{pytest-qt}~\cite{pytestqt}, que se ejecutan con
+\texttt{python -m pytest} dentro de \texttt{interfaz/}. Las pruebas no requieren el robot:
+reemplazan el envío por el puerto serie por un objeto simulado e inyectan tramas de telemetría
+como las que emite el firmware. Las pruebas unitarias (\texttt{tests/unit/}) ejercitan el
+modelo y el \emph{parser} sin abrir ventanas; las de interfaz (\texttt{tests/ui/}) instancian
+la aplicación completa y simulan clics, teclas y edición de celdas.
+
+La Tabla~\ref{tab:testplan} agrupa las 103 pruebas por funcionalidad verificada. La última
+ejecución se hizo con Python 3.10.10, PyQt5 5.15.11 (Qt 5.15.2), \texttt{pytest} 9.2.0 y
+\texttt{pytest-qt} 4.5.0, con la plataforma gráfica de Qt en modo \texttt{offscreen}.
 
 {\small
-\begin{longtable}{@{}p{1.1cm} p{2.0cm} p{9.6cm} p{1.6cm}@{}}
-\caption{Casos de prueba manuales.}\label{tab:testplan}\\
+\begin{longtable}{@{}p{1.0cm} p{2.0cm} p{8.1cm} >{\centering\arraybackslash}p{1.0cm} p{1.9cm}@{}}
+\caption{Pruebas automatizadas de la interfaz y resultado de la última ejecución.}\label{tab:testplan}\\
 \toprule
-\textbf{ID} & \textbf{Módulo} & \textbf{Caso y criterio de aceptación} & \textbf{Resultado}\\
+\textbf{ID} & \textbf{Módulo} & \textbf{Verificación y criterio de aceptación} & \textbf{Cant.} & \textbf{Resultado}\\
 \midrule
 \endfirsthead
 \toprule
-\textbf{ID} & \textbf{Módulo} & \textbf{Caso y criterio de aceptación} & \textbf{Resultado}\\
+\textbf{ID} & \textbf{Módulo} & \textbf{Verificación y criterio de aceptación} & \textbf{Cant.} & \textbf{Resultado}\\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-TC-01 & Conexión & Conexión al STM32: la interfaz se desbloquea y la consola informa el puerto. & \\
-TC-02 & Seguridad & Desconexión física del USB: el programa no se cierra y bloquea los controles. & \\
-TC-03 & Calibración & \emph{Homing}: se envía \cmd{:-H}, WAIT parpadea, termina en HOME OK y (0,0,0). & \\
-TC-04 & \emph{Jogging} & Límites en la interfaz: X no sale de 0--580, Y de 0--130 ni Z de 0--60. & \\
-TC-05 & Ejecución & Parada por software durante una rutina: el robot se detiene, aparece la alarma y la rutina no continúa. & \\
-TC-06 & Seguridad & Botón físico: la PC detecta \texttt{E:1} por telemetría y se detiene sola. & \\
-TC-07 & Seguridad & Rearme con \cmd{:-R}: desaparece la alarma y se pide un nuevo \emph{homing}. & \\
-TC-08 & Calibración & Falla de \emph{homing} (eje obstruido o sensor desconectado): se informa el eje y el motivo, y el LED HOME parpadea. & \\
-TC-09 & Diagnóstico & Panel de test: cada LED y cada eje responden por separado. En E-STOP se rechazan los comandos. & \\
-TC-10 & Ayuda & \cmd{:-?} lista los comandos y \cmd{:-?V} muestra un ejemplo. & \\
-TC-11 & Aprendizaje & Integridad del JSON: los campos x/y/z/g/v/t coinciden con lo capturado, sin corrimientos. & \\
-TC-12 & UI & Atajos de teclado equivalentes a los botones. \texttt{Esc} dispara la parada. & \\
-TC-13 & UI & Modo Kawaii: los dos controles quedan sincronizados. & \\
-TC-14 & Seguridad & Límite por firmware: \cmd{:\#X999} se recorta a 580 con aviso. Ídem Y y Z. & \\
-TC-15 & Calibración & LEDs de finales de carrera en la interfaz, visibles durante el \emph{homing}. & \\
-TC-16 & UI & Destello de WAIT mientras hay movimiento y de FINISH al terminar. & \\
-TC-17 & Ejecución & El registro identifica cada paso por su nombre. & \\
-TC-18 & UI & Terminal acoplable: se puede mostrar, ocultar y hacer flotante, y conserva su posición. & \\
-TC-19 & Diagnóstico & Panel de test completo en pantallas de 1366$\times$768 o con escalado de 125~\%. & \\
-TC-20 & Ejecución & Espera por paso: con $t=\SI{4}{\second}$, pasan unos \SI{5,5}{\second} entre pasos (\SI{1,5}{\second} + \SI{4}{\second}). & \\
-TC-21 & Aprendizaje & Espera fuera de rango (\texttt{abc}, 90): aviso y restauración del último valor válido. & \\
-TC-22 & UI & El panel izquierdo mantiene las proporciones al ocultar y mostrar la terminal. & \\
+AT-01 & Modelo & Una rutina guardada en JSON se vuelve a leer con la misma cantidad de pasos y los mismos valores. La aplicación arranca desconectada y sin puerto abierto. & 2 & \textcolor{green!50!black}{Aprobado}\\
+AT-02 & Telemetría & El \emph{parser} extrae X, Y y Z de una trama \texttt{STATUS} válida y actualiza los LCD. Una trama corrupta (\texttt{ASDF|X:??}) o la trama de \emph{homing} sin coordenadas no generan excepciones. & 3 & \textcolor{green!50!black}{Aprobado}\\
+AT-03 & Calibración & Los LEDs de finales de carrera se encienden al tocar el sensor, quedan retenidos aunque la trama siguiente lo dé libre, y se encienden a medida que cada eje llega durante el \emph{homing}. & 3 & \textcolor{green!50!black}{Aprobado}\\
+AT-04 & Seguridad & WAIT late mientras \texttt{M:1} y FINISH destella al detenerse. Una trama con \texttt{E:1} corta el destello y muestra \texttt{E-STOP}. & 2 & \textcolor{green!50!black}{Aprobado}\\
+AT-05 & \emph{Jogging} & El \emph{jog} no supera el tope articular (X 580, Y 130, Z 60) ni baja de 0. Ya en el tope no se reenvía el comando. & 4 & \textcolor{green!50!black}{Aprobado}\\
+AT-06 & Seguridad & Un paso de rutina fuera de rango (X\,=\,5000) se recorta al tope antes de enviarse, y el registro muestra el valor realmente ejecutado. & 1 & \textcolor{green!50!black}{Aprobado}\\
+AT-07 & Ejecución & \emph{Play} inicia la rutina y lo informa en el registro. Detener corta la ejecución y vuelve el índice y la barra de progreso a 0. & 2 & \textcolor{green!50!black}{Aprobado}\\
+AT-08 & Ejecución & Espera por paso: el temporizador se reprograma con \SI{1,5}{\second} más la espera del paso, que aparece en el registro y en el panel Secuencia. Se guarda en el JSON (clave \texttt{t}), admite decimales y un valor fuera de 0--\SI{60}{\second} se rechaza y se restaura. & 5 & \textcolor{green!50!black}{Aprobado}\\
+AT-09 & Ejecución & El registro identifica cada paso por número y por nombre, y omite el nombre si el paso no lo tiene. & 1 & \textcolor{green!50!black}{Aprobado}\\
+AT-10 & Aprendizaje & Captura de puntos en la tabla, limpieza total, reordenamiento (con los botones deshabilitados en los extremos) y reindexado de los valores válidos tras borrar una fila. & 5 & \textcolor{green!50!black}{Aprobado}\\
+AT-11 & Vista--Controlador & La vista expone los 67 \emph{widgets} que el controlador usa por nombre. La tabla de puntos tiene las columnas esperadas, sus rangos coinciden con el recorrido real y los botones de \emph{jogging} apilan ícono y rótulo. & 70 & \textcolor{green!50!black}{Aprobado}\\
+AT-12 & UI & Los dos controles del modo Kawaii (barra superior y menú Ayuda) quedan sincronizados. & 1 & \textcolor{green!50!black}{Aprobado}\\
+AT-13 & UI & La terminal se muestra y oculta desde la barra superior sin desfasarse del botón. & 1 & \textcolor{green!50!black}{Aprobado}\\
+AT-14 & UI & El panel izquierdo mantiene la proporción de los visores, y el botón de parada solo toma el alto que sobra. & 3 & \textcolor{green!50!black}{Aprobado}\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Total}} & \textbf{103} & \textcolor{green!50!black}{\textbf{103/103}}\\
 \end{longtable}
 }
-
-\paragraph{Pruebas automatizadas.} Se ejecutan con \texttt{python -m pytest} dentro de
-\texttt{interfaz/}. \TODO{pegar el resumen de la última ejecución (cantidad de pruebas aprobadas y duración).}

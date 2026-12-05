@@ -91,17 +91,8 @@ Comunicación & USB 2.0 Full Speed, clase CDC; telemetría hasta 20 tramas/s y \
 Latencia de parada (teórica) & $\le\SI{50}{\micro\second}$ desde la interrupción de E-STOP hasta el cese de pulsos (un tick de TIM2)\\
 Ritmo de ejecución de rutinas & \SI{1,5}{\second} por punto + espera configurable (0--\SI{60}{\second})\\
 Tiempo de \emph{homing} & \SI{15,6}{\second} completo (Y \SI{3,53}{\second}, Z \SI{1,19}{\second}, X \SI{10,87}{\second}); \emph{timeout} de búsqueda \SI{16}{\second} en X y \SI{10}{\second} en Y/Z\\
-Repetibilidad & \TODO{medir (ver método abajo)}\\
-Alcance / área de trabajo & \TODO{medir sobre el robot; las piezas se imprimieron a escala 1:1, por lo que aplican las dimensiones del MK2 Plus original. Expresar en mm}\\
 \bottomrule
 \end{tabularx}
 \end{table}
-
-\paragraph{Método propuesto para medir la repetibilidad.}
-\TODO{completar con datos.} Fijar un comparador o una marca de referencia en un punto del área
-de trabajo. Ejecutar 10 ciclos \emph{homing} $\rightarrow$ punto de prueba $\rightarrow$
-posición de reposo, y registrar la desviación del efector respecto de la referencia en cada
-ciclo. Informar la media y el desvío estándar. Repetir a velocidad global de 30~\% y de
-100~\% para detectar pérdida de pasos.
 
 \fig[0.8\textwidth]{resultado_final}{Prototipo final de \tails{} en operación.}{fig:final}{foto del robot final tomando una pieza}
