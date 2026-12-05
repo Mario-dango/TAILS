@@ -34,6 +34,15 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 
+% Ubicación de flotantes: dejar que una figura grande comparta la hoja con texto
+% en lugar de quedar sola en una página casi vacía.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+
 \setlist{itemsep=2pt,topsep=4pt}
 \setlength{\parskip}{4pt}
 \renewcommand{\arraystretch}{1.15}
@@ -61,21 +70,24 @@
   \fcolorbox{gray}{gray!8}{\parbox[c][#2][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering
   \small\textcolor{gray!70!black}{\textbf{IMAGEN PENDIENTE}\\[2pt]
   \scriptsize\texttt{figuras/\detokenize{#3}}\\\texttt{(.png/.jpg/.pdf)}}}}}
+% Alto máximo de una figura: una foto vertical no ocupa más de ~40 % de la hoja.
+\newlength{\figaltomax}\setlength{\figaltomax}{0.4\textheight}
 \newcommand{\figura}[6][0.8\textwidth]{%
   \begin{figure}[!htbp]\centering
-  \IfFileExists{figuras/#2.png}{\includegraphics[width=#1]{figuras/#2.png}}{%
-  \IfFileExists{figuras/#2.jpg}{\includegraphics[width=#1]{figuras/#2.jpg}}{%
-  \IfFileExists{figuras/#2.jpeg}{\includegraphics[width=#1]{figuras/#2.jpeg}}{%
-  \IfFileExists{figuras/#2.pdf}{\includegraphics[width=#1]{figuras/#2.pdf}}{%
+  \IfFileExists{figuras/#2.png}{\includegraphics[width=#1,height=\figaltomax,keepaspectratio]{figuras/#2.png}}{%
+  \IfFileExists{figuras/#2.jpg}{\includegraphics[width=#1,height=\figaltomax,keepaspectratio]{figuras/#2.jpg}}{%
+  \IfFileExists{figuras/#2.jpeg}{\includegraphics[width=#1,height=\figaltomax,keepaspectratio]{figuras/#2.jpeg}}{%
+  \IfFileExists{figuras/#2.pdf}{\includegraphics[width=#1,height=\figaltomax,keepaspectratio]{figuras/#2.pdf}}{%
   \cajapendiente{#1}{#6}{#2}\\[2pt]{\scriptsize\textcolor{gray!70!black}{Sugerencia: #5}}}}}}
   \caption{#3}\label{#4}
   \end{figure}}
-% Imagen suelta (sin float): \imagen{ancho}{alto-reservado}{archivo}
+% Imagen suelta (sin float): \imagen{ancho-máx}{alto-máx}{archivo}
+% La imagen se escala para entrar en el recuadro ancho x alto sin deformarse.
 \newcommand{\imagen}[3]{%
-  \IfFileExists{figuras/#3.png}{\includegraphics[width=#1]{figuras/#3.png}}{%
-  \IfFileExists{figuras/#3.jpg}{\includegraphics[width=#1]{figuras/#3.jpg}}{%
-  \IfFileExists{figuras/#3.jpeg}{\includegraphics[width=#1]{figuras/#3.jpeg}}{%
-  \IfFileExists{figuras/#3.pdf}{\includegraphics[width=#1]{figuras/#3.pdf}}{%
+  \IfFileExists{figuras/#3.png}{\includegraphics[width=#1,height=#2,keepaspectratio]{figuras/#3.png}}{%
+  \IfFileExists{figuras/#3.jpg}{\includegraphics[width=#1,height=#2,keepaspectratio]{figuras/#3.jpg}}{%
+  \IfFileExists{figuras/#3.jpeg}{\includegraphics[width=#1,height=#2,keepaspectratio]{figuras/#3.jpeg}}{%
+  \IfFileExists{figuras/#3.pdf}{\includegraphics[width=#1,height=#2,keepaspectratio]{figuras/#3.pdf}}{%
   \cajapendiente{#1}{#2}{#3}}}}}}
 % Versión con alto por defecto de 6 cm
 \newcommand{\fig}[5][0.8\textwidth]{\figura[#1]{#2}{#3}{#4}{#5}{6cm}}

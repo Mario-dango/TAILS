@@ -2,33 +2,235 @@
 \section{Cálculos de diseño complementarios}\label{anx:calculos}
 % ============================================================
 
-\subsection{Verificación térmica del regulador KIA7805}
-La corriente del riel de \SI{5}{\volt} en el peor caso (pinza haciendo fuerza) se estima con
-el incremento de consumo medido y valores típicos para el resto de las cargas:
+\subsection{Verificación térmica del regulador KIA7805}\label{anx:termico}
+El riel de \SI{5}{\volt} se obtiene con un regulador lineal, que convierte en calor toda la
+diferencia entre la tensión de entrada y la de salida. Es el componente de la placa que más
+potencia disipa, y por eso lleva un disipador de aluminio con aletas fijado a la lengüeta del
+encapsulado TO-220. En este apartado se calcula cuánta potencia disipa en cada estado de
+operación, qué resistencia térmica debe tener el disipador y si el disipador montado la cumple.
+
+\paragraph{Datos del encapsulado.} La hoja de datos del KIA7805AP~\cite{kia7805} no da las
+resistencias térmicas en forma directa, pero sí la potencia admisible sin disipador
+($P_{D1}=\SI{1,9}{\watt}$), con disipador infinito ($P_{D2}=\SI{30}{\watt}$) y la temperatura
+máxima de juntura ($T_{J,\max}=\SI{150}{\celsius}$). Tomando esas potencias referidas a
+\SI{25}{\celsius}:
 \begin{equation}
-  I_{5V} \approx \underbrace{0{,}54}_{\text{servo}} + \underbrace{0{,}03}_{\text{LCD}} + \underbrace{0{,}05}_{\text{riel \SI{3,3}{\volt}}} \approx \SI{0,62}{\ampere}.
+  R_{\theta JA} = \frac{T_{J,\max}-25}{P_{D1}} = \frac{125}{1{,}9} \approx \SI{65,8}{\celsius\per\watt},
+  \qquad
+  R_{\theta JC} = \frac{T_{J,\max}-25}{P_{D2}} = \frac{125}{30} \approx \SI{4,2}{\celsius\per\watt}.
 \end{equation}
-La potencia disipada por el regulador lineal es
+Como criterio de diseño se limita la juntura a $T_J\le\SI{125}{\celsius}$, el extremo del rango
+en que la hoja de datos garantiza las características eléctricas, con \SI{25}{\celsius} de
+margen hasta el punto en que actúa la protección térmica interna. Se toma
+$T_A=\SI{40}{\celsius}$ porque la placa está dentro del gabinete y apoyada sobre la fuente AT,
+que también calienta el aire. Para la interfaz lengüeta--disipador con grasa térmica se usa
+$R_{\theta CS}\approx\SI{0,5}{\celsius\per\watt}$ (sin grasa, el contacto en seco ronda
+\SIrange{1}{1,5}{\celsius\per\watt}).
+
+\paragraph{Modelo térmico.} En régimen permanente el calor recorre en serie las resistencias de
+la Figura~\ref{fig:circuito-termico}, y la temperatura de juntura resulta
+\begin{equation}\label{eq:tj}
+  T_J = T_A + P_D\,\left(R_{\theta JC} + R_{\theta CS} + R_{\theta SA}\right)
+  \quad\Rightarrow\quad
+  R_{\theta SA,\max} = \frac{T_{J} - T_A}{P_D} - R_{\theta JC} - R_{\theta CS}.
+\end{equation}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  res/.style={draw, thick, minimum width=1.5cm, minimum height=0.45cm, fill=white},
+  nodo/.style={circle, fill, inner sep=1.3pt}]
+  \node[nodo,label=above:$T_J$] (j) at (0,0) {};
+  \node[res] (rjc) at (1.8,0) {};
+  \node[font=\small] at (1.8,-0.5) {$R_{\theta JC}$};
+  \node[nodo,label=above:$T_C$] (c) at (3.6,0) {};
+  \node[res] (rcs) at (5.4,0) {};
+  \node[font=\small] at (5.4,-0.5) {$R_{\theta CS}$};
+  \node[nodo,label=above:$T_S$] (s) at (7.2,0) {};
+  \node[res] (rsa) at (9.0,0) {};
+  \node[font=\small] at (9.0,-0.5) {$R_{\theta SA}$};
+  \node[nodo,label=above:$T_A$] (a) at (10.8,0) {};
+  \draw[thick] (j) -- (rjc) -- (c) -- (rcs) -- (s) -- (rsa) -- (a);
+  \draw[-{Stealth}, thick] (-1.6,0) -- node[above,font=\small]{$P_D$} (j);
+  \node[font=\scriptsize, align=center] at (1.8,-1.05) {juntura--cápsula\\ (TO-220)};
+  \node[font=\scriptsize, align=center] at (5.4,-1.05) {lengüeta--disipador\\ (grasa)};
+  \node[font=\scriptsize, align=center] at (9.0,-1.05) {disipador--aire\\ (convección y radiación)};
+\end{tikzpicture}
+\caption{Circuito térmico equivalente del regulador montado en el disipador.}\label{fig:circuito-termico}
+\end{figure}
+
+\paragraph{Potencia disipada.} A la pérdida en el paso serie se suma la corriente de reposo del
+propio regulador ($I_Q\le\SI{8}{\milli\ampere}$ según la hoja de datos):
 \begin{equation}
-  P_D = (V_I - V_O)\,I_O = (11{,}2 - 5)\cdot 0{,}62 \approx \SI{3,8}{\watt}.
+  P_D = (V_I - V_O)\,I_O + V_I\,I_Q .
 \end{equation}
-Con resistencias térmicas típicas del encapsulado TO-220 ($R_{\theta JC}\approx\SI{5}{\celsius\per\watt}$,
-$R_{\theta JA}\approx\SI{65}{\celsius\per\watt}$ sin disipador), el aumento de temperatura sin disipador
-sería de $3{,}8\cdot 65\approx\SI{250}{\celsius}$, que activaría la protección térmica
-interna. Para $T_J\le\SI{125}{\celsius}$ con $T_A=\SI{40}{\celsius}$ se necesita
+La corriente de salida se evalúa en cuatro casos (Tabla~\ref{tab:termico}):
+\begin{itemize}
+  \item \textbf{Reposo:} microcontrolador, LCD y LEDs, unos \SI{0,1}{\ampere}.
+  \item \textbf{Pinza haciendo fuerza:} el servo trabado contra la pieza consume
+        \SI{0,54}{\ampere}, que es el aumento medido en la Tabla~\ref{tab:consumo}. Sumando el
+        LCD (\SI{0,03}{\ampere}) y el riel de \SI{3,3}{\volt} (\SI{0,05}{\ampere}) se llega a
+        \SI{0,62}{\ampere}.
+  \item \textbf{Cota superior medida:} se supone que toda la corriente en vacío
+        (\SI{0,27}{\ampere}) pasa por el regulador y se le suma la del servo. Da
+        \SI{0,81}{\ampere}; es pesimista, porque parte de esa corriente la consumen cargas del
+        riel de \SI{12}{\volt} que no pasan por el 7805.
+  \item \textbf{Cota con tensión máxima:} la misma corriente con la entrada en
+        \SI{12,6}{\volt}, el límite superior de tolerancia (\SI{+5}{\percent}) del riel de
+        \SI{12}{\volt} de una fuente AT.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Potencia disipada por el KIA7805 y resistencia térmica máxima del disipador para
+$T_J\le\SI{125}{\celsius}$ con $T_A=\SI{40}{\celsius}$.}\label{tab:termico}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Caso} & $V_I$ [V] & $I_O$ [A] & $P_D$ [W] & $T_J$ sin disipador [\si{\celsius}] & $R_{\theta SA,\max}$ [\si{\celsius\per\watt}]\\
+\midrule
+Reposo                    & 11,2 & 0,10 & 0,71 & 87  & 115\\
+Pinza haciendo fuerza     & 11,2 & 0,62 & 3,93 & 299 & 16,9\\
+Cota superior medida      & 11,2 & 0,81 & 5,11 & 376 & 12,0\\
+Cota con $V_I$ máxima     & 12,6 & 0,81 & 6,26 & 452 & 8,9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sin disipador ($T_J = T_A + P_D\,R_{\theta JA}$) el regulador solo puede disipar
+$(125-40)/65{,}8\approx\SI{1,3}{\watt}$. Alcanza en reposo, pero con la pinza haciendo fuerza la
+juntura llegaría muy por encima de \SI{150}{\celsius}, así que el disipador es imprescindible.
+Para el caso de diseño (pinza haciendo fuerza) debe cumplir
+$R_{\theta SA}\le\SI{16,9}{\celsius\per\watt}$, y $\le\SI{12}{\celsius\per\watt}$ si se quiere
+cubrir la cota superior.
+
+\paragraph{Resistencia térmica del disipador montado.} El disipador es un perfil extruido de
+aluminio anodizado, con aletas y sin identificación de modelo, así que su $R_{\theta SA}$ se
+estimó a partir de la geometría. Las medidas se tomaron de las fotos de la placa, usando como
+escala la bornera de entrada (paso de \SI{5,08}{\milli\metre}): perfil de unos
+$\SI{20}{\milli\metre}\times\SI{13}{\milli\metre}$, largo de unos \SI{20}{\milli\metre} y cuatro aletas de
+\SI{1,5}{\milli\metre} de espesor y \SI{10}{\milli\metre} de alto, separadas
+\SI{4,7}{\milli\metre}. Con esas medidas, el área bañada por el aire es
+$A_{\mathrm{conv}}\approx\SI{26}{\centi\metre\squared}$ y la envolvente exterior
+$A_{\mathrm{env}}\approx\SI{18}{\centi\metre\squared}$. El cálculo se hace con el disipador a
+$T_S\approx\SI{110}{\celsius}$ y las propiedades del aire a la temperatura media de película
+($\approx\SI{75}{\celsius}$: $k=\SI{0,0287}{\watt\per\metre\per\kelvin}$,
+$\nu=\SI{2,0e-5}{\metre\squared\per\second}$, $\mathrm{Pr}=0{,}70$):
+\begin{itemize}
+  \item \textbf{Convección natural.} Con la correlación de Churchill y Chu para una superficie
+        vertical de altura $L=\SI{20}{\milli\metre}$,
+        \begin{equation}
+          \mathrm{Ra}_L = \frac{g\,\beta\,(T_S-T_A)\,L^3}{\nu^2}\,\mathrm{Pr}\approx 2{,}8\times10^{4},
+          \qquad
+          \mathrm{Nu} = 0{,}68 + \frac{0{,}670\,\mathrm{Ra}_L^{1/4}}{\left[1+(0{,}492/\mathrm{Pr})^{9/16}\right]^{4/9}} \approx 7{,}3,
+        \end{equation}
+        de donde $h_c = \mathrm{Nu}\,k/L\approx\SI{10,5}{\watt\per\metre\squared\per\kelvin}$.
+        Para los canales entre aletas, la correlación de Elenbaas da
+        $h\approx\SI{9,7}{\watt\per\metre\squared\per\kelvin}$, casi el mismo valor: con
+        \SI{4,7}{\milli\metre} de separación los canales no llegan a ahogar el flujo. Las aletas
+        son cortas y de aluminio, así que su eficiencia es prácticamente 1.
+  \item \textbf{Radiación.} Con emisividad $\varepsilon\approx0{,}8$ (aluminio anodizado), y
+        contando solo la envolvente exterior porque las aletas se irradian entre sí:
+        $h_r = \varepsilon\sigma\,(T_S^2+T_A^2)(T_S+T_A)\approx\SI{7,7}{\watt\per\metre\squared\per\kelvin}$.
+\end{itemize}
+Los dos mecanismos actúan en paralelo:
 \begin{equation}
-  R_{\theta SA} \le \frac{T_J - T_A}{P_D} - R_{\theta JC} - R_{\theta CS}
-  = \frac{125-40}{3{,}8} - 5 - 0{,}5 \approx \SI{17}{\celsius\per\watt}.
+  R_{\theta SA} = \frac{1}{h_c\,A_{\mathrm{conv}} + h_r\,A_{\mathrm{env}}}
+  \approx \frac{1}{10{,}5\cdot 26\times10^{-4} + 7{,}7\cdot 18\times10^{-4}}
+  \approx \SI{24}{\celsius\per\watt}.
 \end{equation}
-En reposo ($I_{5V}\approx\SI{0,1}{\ampere}$, $P_D\approx\SI{0,6}{\watt}$) el regulador funciona
-sin problemas aun sin disipador. El caso crítico es mantener la pinza cerrada con fuerza
-durante mucho tiempo. En el prototipo el KIA7805 \textbf{lleva un disipador} de aletas para
-encapsulado TO-220; de acuerdo con el cálculo anterior basta con que su resistencia térmica sea
-$R_{\theta SA}\lesssim\SI{17}{\celsius\per\watt}$ —un valor holgado para un disipador pequeño con
-clip—, de modo que la unión se mantiene por debajo de \SI{125}{\celsius} aun en el peor caso.
-De todos modos conviene verificarlo midiendo la temperatura de la lengüeta con la pinza cerrada
-en régimen; a futuro, reemplazar el regulador lineal por uno conmutado (Sección~\ref{sec:conclusiones})
-elimina el problema de raíz.
+Como las medidas son aproximadas, para la verificación se adopta
+$R_{\theta SA}=\SI{25}{\celsius\per\watt}$, redondeando hacia el lado conservador, y se analiza
+el rango de \SIrange{20}{30}{\celsius\per\watt}. Ese es el orden habitual de los disipadores de
+este tamaño para TO-220 en convección natural.
+
+\paragraph{Verificación en régimen permanente.} Con el valor adoptado, la resistencia térmica
+total entre juntura y ambiente es
+\begin{equation}
+  R_{\theta JA}' = R_{\theta JC}+R_{\theta CS}+R_{\theta SA} = 4{,}2+0{,}5+25 \approx \SI{29,7}{\celsius\per\watt},
+\end{equation}
+y la ecuación~\eqref{eq:tj} da:
+\begin{itemize}
+  \item \textbf{Reposo:} $T_J = 40 + 0{,}71\cdot29{,}7 \approx \SI{61}{\celsius}$. Cumple con
+        amplio margen.
+  \item \textbf{Pinza haciendo fuerza sin límite de tiempo:}
+        $T_J = 40 + 3{,}93\cdot29{,}7\approx\SI{157}{\celsius}$. \textbf{No cumple}: supera
+        incluso los \SI{150}{\celsius} y la protección térmica cortaría la salida. El riel de
+        \SI{5}{\volt} caería, el microcontrolador se reiniciaría y el servo quedaría sin
+        alimentación. Aun con el extremo favorable del rango (\SI{20}{\celsius\per\watt}) se
+        llegaría a \SI{137}{\celsius}.
+\end{itemize}
+Con este disipador, la potencia que se puede disipar en forma continua es
+$85/29{,}7\approx\SI{2,9}{\watt}$, o sea $I_O\approx\SI{0,45}{\ampere}$. Eso es menos que el
+consumo del servo trabado sumado al resto del riel.
+
+\paragraph{Verificación en régimen transitorio.} En la operación real la pinza no hace fuerza
+indefinidamente: sostiene la pieza durante el traslado y la suelta. Lo que importa entonces es
+cuánto tarda en calentarse el disipador. Su masa estimada es de unos \SI{5,4}{\gram} de aluminio
+($c=\SI{900}{\joule\per\kilo\gram\per\kelvin}$); sumando la cápsula, la capacidad térmica es
+$C\approx\SI{7}{\joule\per\kelvin}$ y la constante de tiempo
+$\tau = R_{\theta SA}\,C\approx\SI{170}{\second}$. La constante juntura--cápsula es de pocos
+segundos y se desprecia. Si la pinza se cierra con el regulador en régimen de reposo
+($P_0=\SI{0,71}{\watt}$) y pasa a disipar $P_1=\SI{3,93}{\watt}$:
+\begin{equation}
+  T_J(t) = T_A + P_1\left(R_{\theta JC}+R_{\theta CS}\right) + P_0\,R_{\theta SA}
+         + (P_1-P_0)\,R_{\theta SA}\left(1-e^{-t/\tau}\right),
+\end{equation}
+y el tiempo que tarda en alcanzar el límite de diseño es
+\begin{equation}
+  t_{125} = -\tau\,\ln\!\left(1-\frac{T_{J,\mathrm{obj}} - T_A - P_1(R_{\theta JC}+R_{\theta CS}) - P_0R_{\theta SA}}{(P_1-P_0)\,R_{\theta SA}}\right)
+  \approx \SI{160}{\second}.
+\end{equation}
+Para el rango de \SIrange{20}{30}{\celsius\per\watt} el resultado va de \SI{230}{\second} a
+\SI{130}{\second} (Figura~\ref{fig:transitorio}). Después de \SI{30}{\second} con la pinza cerrada
+la juntura está en unos \SI{89}{\celsius}. En una rutina la pinza sostiene la pieza durante
+unos pocos pasos de \SI{1,5}{\second} más las esperas configuradas, es decir, de segundos a
+pocas decenas de segundos, muy por debajo de esos tiempos.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=6cm,
+  xlabel={Tiempo con la pinza haciendo fuerza [s]}, ylabel={$T_J$ [\si{\celsius}]},
+  xmin=0, xmax=600, ymin=50, ymax=185,
+  grid=both, grid style={gray!20},
+  legend style={font=\scriptsize, at={(0.5,-0.28)}, anchor=north, legend columns=2},
+  every axis plot/.append style={thick, samples=80, domain=0:600}]
+  \addplot[blue]             {40+18.35+14.2+64.4*(1-exp(-x/138))};
+  \addlegendentry{$R_{\theta SA}=\SI{20}{\celsius\per\watt}$}
+  \addplot[black]            {40+18.35+17.75+80.5*(1-exp(-x/172.5))};
+  \addlegendentry{$R_{\theta SA}=\SI{25}{\celsius\per\watt}$ (estimado)}
+  \addplot[red!70!black]     {40+18.35+21.3+96.6*(1-exp(-x/207))};
+  \addlegendentry{$R_{\theta SA}=\SI{30}{\celsius\per\watt}$}
+  \addplot[dashed, orange!80!black, domain=0:600, samples=2] {125};
+  \addlegendentry{Límite de diseño (\SI{125}{\celsius})}
+  \addplot[dashed, red, domain=0:600, samples=2] {150};
+  \addlegendentry{Protección térmica (\SI{150}{\celsius})}
+\end{axis}
+\end{tikzpicture}
+\caption{Temperatura de juntura del KIA7805 desde que la pinza empieza a hacer fuerza, partiendo
+del régimen de reposo ($T_A=\SI{40}{\celsius}$).}\label{fig:transitorio}
+\end{figure}
+
+\paragraph{Conclusión.} El disipador montado \textbf{se valida para el uso previsto}: con la
+pinza cerrada durante intervalos de hasta unos dos minutos, alternados con períodos en reposo
+en los que se enfría, la juntura queda por debajo de \SI{125}{\celsius}. \textbf{No se valida}
+para mantener la pinza haciendo fuerza de forma indefinida. Para ese caso se necesita
+$R_{\theta SA}\le\SI{17}{\celsius\per\watt}$, o $\le\SI{12}{\celsius\per\watt}$ para cubrir la
+cota superior de corriente. Las alternativas son:
+\begin{itemize}
+  \item un disipador más grande, de $R_{\theta SA}\le\SI{12}{\celsius\per\watt}$;
+  \item ubicar el regulador en la corriente de aire del ventilador del gabinete, ya que la
+        convección forzada a \SIrange{1}{2}{\metre\per\second} suele bajar la $R_{\theta SA}$
+        de un disipador chico a la mitad o menos;
+  \item ajustar el ángulo de cierre (\cmd{:-P}) para que el servo sostenga la pieza sin quedar
+        trabado contra ella, lo que reduce su consumo;
+  \item reemplazar el regulador lineal por uno conmutado (Sección~\ref{sec:conclusiones}), que
+        elimina el problema de raíz.
+\end{itemize}
+El resultado depende de las medidas del disipador, que se estimaron a partir de fotos. Si las
+medidas reales difieren, basta con recalcular $R_{\theta SA}$ y compararla con la
+Tabla~\ref{tab:termico}.
 
 \subsection{Regulador LM317 de \SI{3,3}{\volt}}
 \begin{itemize}
@@ -42,6 +244,10 @@ elimina el problema de raíz.
         tensión de \emph{dropout} del LM317 (aprox.\ \SIrange{1,5}{2}{\volt} según la corriente).
         Con la tolerancia del 7805 (\SI{4,8}{\volt}) el margen es mínimo. Funciona por la baja
         corriente del riel, pero para una próxima revisión conviene un LDO de \SI{3,3}{\volt}.
+  \item \textbf{Disipación:} $P_D=(5-3{,}3)\cdot\SI{0,05}{\ampere}\approx\SI{0,09}{\watt}$.
+        Con una resistencia juntura--ambiente del orden de la del 7805
+        (\SI{66}{\celsius\per\watt}) la juntura sube unos \SI{6}{\celsius}, así que no necesita
+        disipador.
 \end{itemize}
 
 \subsection{Indicador de final de carrera (BC558)}

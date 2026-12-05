@@ -7,7 +7,7 @@ Opcional: `logo_fing.png` (logo de la facultad en la portada).
 
 | Nombre de archivo | Sección | Qué imagen va (origen sugerido en el repo) |
 |---|---|---|
-| `portada_robot` | portada | foto frontal del robot (formato .jpg/.png) |
+| `portada_robot` | portada | foto general del robot con el gabinete de control (sesión de fotos del 05/12/2026) |
 | `mk2_original` | 01_introduccion | render o foto del diseño original (carpeta `diseño 3D/jackyltle_Structure/images`) |
 | `robot_general` | 01_introduccion | foto del robot completo, p. ej. `Documentación/Fotos/extra/TAILS.jpg` |
 | `diagrama_bloques` | 02_esquema_tecnologico | `Documentación/Diagrama de Bloques.png` (renombrar a `diagrama_bloques.png`). Nota: el bloque "Regulador DC→DC" corresponde a reguladores lineales |
@@ -21,10 +21,10 @@ Opcional: `logo_fing.png` (logo de la facultad en la portada).
 | `panel_frontal` | 03_detalle_modulos | foto frontal del gabinete de control (medidor, LEDs, pulsador de emergencia, LCD) |
 | `lcd_estado` | 03_detalle_modulos | foto del LCD en su marco mostrando el estado global |
 | `cubemx_clock` | 05_programacion | captura de la pestaña Clock Configuration de `RobotArm.ioc` |
-| `gui_calibracion` | 05_programacion | `interfaz/images/Calibración/calibration.png` |
-| `gui_aprendizaje` | 05_programacion | `interfaz/images/Aprendizaje/learn.png` |
-| `gui_ejecucion` | 05_programacion | `interfaz/images/Ejecución/execution.png` |
-| `montaje_protoboard` | 06_montaje_ensayos | foto de la etapa de protoboard (`Documentación/Fotos`, 2023) |
+| `gui_calibracion` | 05_programacion | captura de la interfaz v2, pestaña Calibración (ventana 1500x980 sin la terminal) |
+| `gui_aprendizaje` | 05_programacion | captura de la interfaz v2, pestaña Aprendizaje con una rutina cargada |
+| `gui_ejecucion` | 05_programacion | captura de la interfaz v2, pestaña Ejecución con la rutina en curso |
+| `montaje_protoboard` | 06_montaje_ensayos | foto del banco de pruebas (`Documentación/Fotos`, 2023) |
 | `ensayo_rutina_a/b/c` | 06_montaje_ensayos | secuencia de tres fotos del *pick and place* (traslado, descenso, pieza depositada); van con `\includegraphics` directo, sin recuadro de reemplazo |
 | `medidor_consumo` | 06_montaje_ensayos | foto del medidor de tensión y corriente durante el ensayo de consumo |
 | `pcb_montada` | 06_montaje_ensayos | foto de la PCB montada (`Documentación/Fotos/extra`) |
