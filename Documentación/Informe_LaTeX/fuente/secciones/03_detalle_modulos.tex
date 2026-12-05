@@ -139,7 +139,10 @@ y la corriente de base que debe absorber el sensor es $I_B \approx I_{\mathrm{LE
 Un pulsador externo conectado a PB15 (activo en bajo, \emph{pull-up}) dispara la línea EXTI15
 con prioridad máxima. La acción se describe en la Sección~\ref{sec:funcionamiento}. En esta
 versión la parada detiene la generación de pulsos pero mantiene el torque de retención de los
-motores.
+motores. El pulsador está en el frente del gabinete de control, junto al LCD
+(Figura~\ref{fig:panel}).
+
+\fig[0.45\textwidth]{panel_frontal}{Frente del gabinete de control: medidor de tensión y corriente, LEDs de estado, pulsador de parada de emergencia (rojo) y display LCD.}{fig:panel}{foto frontal del gabinete}
 
 % ------------------------------------------------------------
 \subsection{Display LCD 16$\times$2 con adaptador I\textsuperscript{2}C}
@@ -149,7 +152,9 @@ se envía como un byte por I\textsuperscript{2}C, que incluye además las línea
 retroiluminación. El firmware detecta la dirección del módulo al iniciar (0x27 ó 0x3F según
 la variante del PCF8574). Si no responde, el resto del sistema sigue funcionando sin
 bloquearse. Muestra el estado global, las coordenadas de los ejes y el estado de la pinza, y
-también los avisos de emergencia y de conexión USB.
+también los avisos de emergencia y de conexión USB (Figura~\ref{fig:lcd}).
+
+\fig[0.6\textwidth]{lcd_estado}{Display LCD en su marco impreso. Antes del \emph{homing} las posiciones se muestran como \texttt{???}, y la última letra indica el estado de la pinza (\texttt{C}, cerrada).}{fig:lcd}{foto del LCD mostrando el estado global}
 
 % ------------------------------------------------------------
 \subsection{Alimentación}

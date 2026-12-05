@@ -18,15 +18,18 @@ Opcional: `logo_fing.png` (logo de la facultad en la portada).
 | `soportes_sensores` | 03_detalle_modulos | render de `soporteSensor1/2.SLDPRT` o foto de los soportes montados |
 | `sch_alimentacion` | 03_detalle_modulos | `PCB/resources/sch04.png` |
 | `pcb_3d` | 03_detalle_modulos | `PCB/resources/model.png` |
+| `panel_frontal` | 03_detalle_modulos | foto frontal del gabinete de control (medidor, LEDs, pulsador de emergencia, LCD) |
+| `lcd_estado` | 03_detalle_modulos | foto del LCD en su marco mostrando el estado global |
 | `cubemx_clock` | 05_programacion | captura de la pestaña Clock Configuration de `RobotArm.ioc` |
 | `gui_calibracion` | 05_programacion | `interfaz/images/Calibración/calibration.png` |
 | `gui_aprendizaje` | 05_programacion | `interfaz/images/Aprendizaje/learn.png` |
 | `gui_ejecucion` | 05_programacion | `interfaz/images/Ejecución/execution.png` |
 | `montaje_protoboard` | 06_montaje_ensayos | foto de la etapa de protoboard (`Documentación/Fotos`, 2023) |
-| `ensayo_rutina` | 06_montaje_ensayos | secuencia de fotos del robot ejecutando `rut1.json` o captura de la consola |
+| `ensayo_rutina_a/b/c` | 06_montaje_ensayos | secuencia de tres fotos del *pick and place* (traslado, descenso, pieza depositada); van con `\includegraphics` directo, sin recuadro de reemplazo |
+| `medidor_consumo` | 06_montaje_ensayos | foto del medidor de tensión y corriente durante el ensayo de consumo |
 | `pcb_montada` | 06_montaje_ensayos | foto de la PCB montada (`Documentación/Fotos/extra`) |
 | `montaje_mecanico` | 06_montaje_ensayos | foto del montaje mecánico con finales de carrera |
-| `resultado_final` | 07_resultados | foto del robot final tomando una pieza |
+| `resultado_final` | 07_resultados | foto del robot final |
 | `sch_completo` | F_pcb_bom | `PCB/resources/schematic.png` (idealmente exportado a PDF desde KiCad para conservar la resolución) |
 | `pcb_layout` | F_pcb_bom | `PCB/resources/layout.png` y `lay02.png` |
 | `bom` | F_pcb_bom | `PCB/resources/boom.png`, o reemplazar por una tabla |

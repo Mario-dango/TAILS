@@ -23,9 +23,7 @@ La lista completa y el origen sugerido de cada imagen están en `figuras/LEEME.m
 
 ## Pendientes (texto en rojo "[PENDIENTE: ...]")
 Buscar `\TODO{` en el proyecto (Ctrl+Shift+F en Overleaf). Quedan por completar:
-- Foto del medidor durante el ensayo de consumo y, si es posible, la tensión bajo carga (sección 6).
 - Duración de la ISR de TIM2 (opcional, osciloscopio; método descripto en el Anexo C.4).
-- Dos imágenes pendientes: `ensayo_rutina` (sección 6) y `resultado_final` (sección 7).
 
 Eliminados a pedido (ya no figuran en el informe): la métrica de repetibilidad con su
 método de medición, la fila de alcance / área de trabajo de la tabla de especificaciones, y el

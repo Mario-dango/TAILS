@@ -80,7 +80,17 @@ funcionales de cada modo. Los defectos encontrados y sus correcciones fueron:
         sin LCD.
 \end{itemize}
 
-\fig[0.8\textwidth]{ensayo_rutina}{Ensayo de una rutina de \emph{pick and place} aprendida (secuencia de fotos o captura del registro de ejecución).}{fig:ensayo-rutina}{secuencia de fotos del robot ejecutando \texttt{rut1.json} o captura de la consola}
+\begin{figure}[!htbp]\centering
+\begin{tabular}{@{}c@{\hspace{2mm}}c@{\hspace{2mm}}c@{}}
+\includegraphics[height=5.2cm]{figuras/ensayo_rutina_a.jpg} &
+\includegraphics[height=5.2cm]{figuras/ensayo_rutina_b.jpg} &
+\includegraphics[height=5.2cm]{figuras/ensayo_rutina_c.jpg}\\
+\small (a) & \small (b) & \small (c)
+\end{tabular}
+\caption{Ensayo de \emph{pick and place} sobre el hardware real: (a)~traslado de la pieza
+tomada con la pinza, (b)~descenso hasta la base y (c)~pieza depositada con el brazo
+retirado.}\label{fig:ensayo-rutina}
+\end{figure}
 
 \subsection{Etapa 4: aseguramiento de calidad del software de PC}
 Para probar la interfaz sin depender del robot se implementó una batería de pruebas
@@ -102,5 +112,7 @@ Anexo~\ref{anx:pruebas}.
 
 \subsection{Etapa 5: ensayo eléctrico de consumo}
 Con el medidor de tensión y corriente de la fuente se registró el consumo en distintos
-estados de operación (Tabla~\ref{tab:consumo}, Sección~\ref{sec:resultados}).
-\TODO{agregar foto del medidor durante el ensayo y, si es posible, medir la tensión bajo carga.}
+estados de operación (Tabla~\ref{tab:consumo}, Sección~\ref{sec:resultados}). La
+Figura~\ref{fig:medidor} muestra el medidor durante el ensayo.
+
+\fig[0.6\textwidth]{medidor_consumo}{Medidor de tensión y corriente integrado a la salida de la fuente durante el ensayo de consumo (\SI{11,3}{\volt}; \SI{0,26}{\ampere}).}{fig:medidor}{foto del medidor durante el ensayo}
