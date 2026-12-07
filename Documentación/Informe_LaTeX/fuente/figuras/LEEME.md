@@ -21,9 +21,10 @@ Opcional: `logo_fing.png` (logo de la facultad en la portada).
 | `panel_frontal` | 03_detalle_modulos | foto frontal del gabinete de control (medidor, LEDs, pulsador de emergencia, LCD) |
 | `lcd_estado` | 03_detalle_modulos | foto del LCD en su marco mostrando el estado global |
 | `cubemx_clock` | 05_programacion | captura de la pestaña Clock Configuration de `RobotArm.ioc` |
-| `gui_calibracion` | 05_programacion | captura de la interfaz v2, pestaña Calibración (ventana 1500x980 sin la terminal) |
-| `gui_aprendizaje` | 05_programacion | captura de la interfaz v2, pestaña Aprendizaje con una rutina cargada |
-| `gui_ejecucion` | 05_programacion | captura de la interfaz v2, pestaña Ejecución con la rutina en curso |
+| `gui_calibracion` | 05_programacion | captura de la interfaz v2, pestaña Calibración tras el *homing* (ventana 1500x1120, con la terminal acoplada) |
+| `gui_aprendizaje` | 05_programacion | captura de la interfaz v2, pestaña Aprendizaje con una rutina cargada (con la terminal) |
+| `gui_ejecucion` | 05_programacion | captura de la interfaz v2, pestaña Ejecución con la rutina en curso (con la terminal) |
+| `gui_consola` | 05_programacion | captura del panel de la terminal solo, con una sesión de comandos manuales (`:-I`, `:-?`, `:-V`, `:-A`, `:#`, `:-S`, `:-R`) |
 | `montaje_protoboard` | 06_montaje_ensayos | foto del banco de pruebas (`Documentación/Fotos`, 2023) |
 | `ensayo_rutina_a/b/c` | 06_montaje_ensayos | secuencia de tres fotos del *pick and place* (traslado, descenso, pieza depositada); van con `\includegraphics` directo, sin recuadro de reemplazo |
 | `medidor_consumo` | 06_montaje_ensayos | foto del medidor de tensión y corriente durante el ensayo de consumo |

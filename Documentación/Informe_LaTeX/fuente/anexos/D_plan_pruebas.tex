@@ -9,7 +9,7 @@ como las que emite el firmware. Las pruebas unitarias (\texttt{tests/unit/}) eje
 modelo y el \emph{parser} sin abrir ventanas; las de interfaz (\texttt{tests/ui/}) instancian
 la aplicación completa y simulan clics, teclas y edición de celdas.
 
-La Tabla~\ref{tab:testplan} agrupa las 103 pruebas por funcionalidad verificada. La última
+La Tabla~\ref{tab:testplan} agrupa las 117 pruebas por funcionalidad verificada. La última
 ejecución se hizo con Python 3.10.10, PyQt5 5.15.11 (Qt 5.15.2), \texttt{pytest} 9.2.0 y
 \texttt{pytest-qt} 4.5.0, con la plataforma gráfica de Qt en modo \texttt{offscreen}.
 
@@ -40,7 +40,9 @@ AT-11 & Vista--Controlador & La vista expone los 67 \emph{widgets} que el contro
 AT-12 & UI & Los dos controles del modo Kawaii (barra superior y menú Ayuda) quedan sincronizados. & 1 & \textcolor{green!50!black}{Aprobado}\\
 AT-13 & UI & La terminal se muestra y oculta desde la barra superior sin desfasarse del botón. & 1 & \textcolor{green!50!black}{Aprobado}\\
 AT-14 & UI & El panel izquierdo mantiene la proporción de los visores, y el botón de parada solo toma el alto que sobra. & 3 & \textcolor{green!50!black}{Aprobado}\\
+AT-15 & Calibración & Al llegar la telemetría, el botón HOME cambia su título a HOME OK o HOME ALL sin texto superpuesto, y conserva el comando \cmd{:-H} en la segunda línea. & 2 & \textcolor{green!50!black}{Aprobado}\\
+AT-16 & Seguridad & Los campos de ángulo de la garra no aceptan el signo menos. Un ángulo de 0 a \SI{180}{\degree} se envía con \cmd{:-A} o \cmd{:-P}, y uno negativo, mayor a 180, vacío o no numérico no se envía. & 12 & \textcolor{green!50!black}{Aprobado}\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{Total}} & \textbf{103} & \textcolor{green!50!black}{\textbf{103/103}}\\
+\multicolumn{3}{@{}l}{\textbf{Total}} & \textbf{117} & \textcolor{green!50!black}{\textbf{117/117}}\\
 \end{longtable}
 }

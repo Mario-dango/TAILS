@@ -23,12 +23,13 @@ La lista completa y el origen sugerido de cada imagen están en `figuras/LEEME.m
 
 ## Pendientes (texto en rojo "[PENDIENTE: ...]")
 Buscar `\TODO{` en el proyecto (Ctrl+Shift+F en Overleaf). Quedan por completar:
-- Duración de la ISR de TIM2 (opcional, osciloscopio; método descripto en el Anexo C.4).
+- Nada por ahora.
 
 Eliminados a pedido (ya no figuran en el informe): la métrica de repetibilidad con su
 método de medición, la fila de alcance / área de trabajo de la tabla de especificaciones, y el
 plan de pruebas manuales (22 casos sin realizar). El Anexo D ahora documenta solo las pruebas
-automatizadas, con el resultado de la última ejecución (103/103 aprobadas).
+automatizadas, con el resultado de la última ejecución (117/117 aprobadas). También se quitó el método de medición propuesto (con osciloscopio) del
+presupuesto de tiempo de la ISR de TIM2 (Anexo C.4), porque no se llegó a realizar.
 
 Resueltos en esta revisión (ya no son `\TODO`):
 - R_CS = 0,1 Ω y V_REF por eje (X 601 mV, Y 813 mV, Z 623 mV) → 3.3.

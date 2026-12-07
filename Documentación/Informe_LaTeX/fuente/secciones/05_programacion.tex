@@ -226,18 +226,7 @@ vez unos pasos (\emph{back-off}) para liberar los sensores y se fija la posició
 referencia de tiempo y llaman a un latido que mantiene la telemetría activa. Cada salida con
 error devuelve un código que el firmware traduce a un mensaje (Tabla~\ref{tab:err-homing}).
 
-\paragraph{Tiempos medidos y ajuste del \emph{timeout}.}
-Con el robot montado se midió la duración de cada tramo del \emph{homing}: \SI{3,53}{\second} el
-eje Y, \SI{1,19}{\second} el eje Z y \SI{10,87}{\second} el eje X, lo que da un \emph{homing}
-completo de \SI{15,59}{\second}. El eje X es el más lento porque recorre todo su rango
-(580 pasos a \SI{60}{pasos/s}). Con el \emph{timeout} de búsqueda original de \SI{10}{\second}
-por eje se detectó un defecto: en el caso más desfavorable el eje X \emph{alcanzaba} el final de
-carrera pero el temporizador expiraba un instante antes, de modo que el \emph{homing} terminaba
-físicamente bien pero el firmware reportaba un error de \emph{timeout}. Se corrigió haciendo el
-\emph{timeout} de búsqueda dependiente del eje: \SI{10}{\second} para Y y Z, y \SI{16}{\second}
-para X, con holgura sobre el peor caso medido.
-
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[node distance=0.45cm]
   \node[terminal] (s) {\cmd{:-H}};
@@ -265,6 +254,17 @@ para X, con holgura sobre el peor caso medido.
 \end{tikzpicture}
 \caption{Diagrama de flujo de la rutina de \emph{homing}.}\label{fig:flujo-homing}
 \end{figure}
+
+\paragraph{Tiempos medidos y ajuste del \emph{timeout}.}
+Con el robot montado se midió la duración de cada tramo del \emph{homing}: \SI{3,53}{\second} el
+eje Y, \SI{1,19}{\second} el eje Z y \SI{10,87}{\second} el eje X, lo que da un \emph{homing}
+completo de \SI{15,59}{\second}. El eje X es el más lento porque recorre todo su rango
+(580 pasos a \SI{60}{pasos/s}). Con el \emph{timeout} de búsqueda original de \SI{10}{\second}
+por eje se detectó un defecto: en el caso más desfavorable el eje X \emph{alcanzaba} el final de
+carrera pero el temporizador expiraba un instante antes, de modo que el \emph{homing} terminaba
+físicamente bien pero el firmware reportaba un error de \emph{timeout}. Se corrigió haciendo el
+\emph{timeout} de búsqueda dependiente del eje: \SI{10}{\second} para Y y Z, y \SI{16}{\second}
+para X, con holgura sobre el peor caso medido.
 
 \begin{table}[H]
 \centering\small
@@ -366,9 +366,20 @@ La aplicación \tails{} (Python 3.11, PyQt5, pySerial)~\cite{pyqt,pyserial} sigu
 
 Las Figuras~\ref{fig:gui-cal} a~\ref{fig:gui-run} muestran las tres pestañas. A la izquierda
 se mantienen siempre visibles la posición de cada eje, los finales de carrera, el estado del
-sistema y la parada de emergencia. La terminal de comandos, acoplada debajo, no se incluye en
-las capturas.
+sistema y la parada de emergencia. Abajo queda acoplada la terminal de comandos, que registra
+cada comando enviado (TX), cada respuesta del firmware (RX) y los avisos de la propia
+interfaz, con la hora de cada línea.
 
-\fig[0.85\textwidth]{gui_calibracion}{Interfaz gráfica: pestaña de Calibración, con el robot conectado y antes del \emph{homing}.}{fig:gui-cal}{captura de la pestaña Calibración}
-\fig[0.85\textwidth]{gui_aprendizaje}{Interfaz gráfica: pestaña de Aprendizaje con los controles de \emph{jogging} y la tabla de puntos de una rutina de \emph{pick and place}.}{fig:gui-learn}{captura de la pestaña Aprendizaje}
-\fig[0.85\textwidth]{gui_ejecucion}{Interfaz gráfica: pestaña de Ejecución, con la rutina pausada en el paso 4.}{fig:gui-run}{captura de la pestaña Ejecución}
+\fig[0.85\textwidth]{gui_calibracion}{Interfaz gráfica: pestaña de Calibración, con el robot conectado y recién terminado el \emph{homing}. En la terminal se ven los finales de carrera que informó el firmware y la respuesta \texttt{Homing OK}.}{fig:gui-cal}{captura de la pestaña Calibración}
+\fig[0.85\textwidth]{gui_aprendizaje}{Interfaz gráfica: pestaña de Aprendizaje con los controles de \emph{jogging} y la tabla de puntos de una rutina de \emph{pick and place}. La terminal muestra los comandos de movimiento y los puntos capturados.}{fig:gui-learn}{captura de la pestaña Aprendizaje}
+\fig[0.85\textwidth]{gui_ejecucion}{Interfaz gráfica: pestaña de Ejecución, con la rutina pausada en el paso 4. La terminal muestra la trama de cada paso y la confirmación del firmware.}{fig:gui-run}{captura de la pestaña Ejecución}
+
+La Figura~\ref{fig:gui-consola} muestra la terminal sola durante una sesión de comandos
+manuales: el \emph{handshake} (\cmd{:-I}), la ayuda del firmware (\cmd{:-?}), un cambio de
+velocidad, un ángulo de garra fuera de rango que la interfaz rechaza sin enviarlo, un destino
+que el firmware recorta al tope del eje X, y una parada de emergencia por software con su
+rearme.
+
+\fig[0.95\textwidth]{gui_consola}{Terminal de comandos de la interfaz durante una sesión de comandos manuales.}{fig:gui-consola}{captura de la terminal de comandos}
+
+\FloatBarrier

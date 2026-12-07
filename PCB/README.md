@@ -1,76 +1,83 @@
 # ⚡ Diseño Electrónico y PCB - T.A.I.L.S.
 
-Este directorio contiene todo el proyecto de diseño de hardware (Hardware Design) de la placa de control principal para el brazo robótico T.A.I.L.S. 
+Este directorio contiene el proyecto de hardware de la placa de control principal del brazo robótico T.A.I.L.S.
 
-El diseño fue realizado íntegramente en **KiCad**, buscando crear un placa base robusta que elimine el cableado protoboard, minimice el ruido eléctrico y centralice el control de potencia y señales.
-
----
-
-## 📐 Diagrama Esquemático
-
-El cerebro de la placa es un microcontrolador **STM32F103C8T6 (Bluepill)**. El circuito está dividido en bloques funcionales para facilitar su análisis y mantenimiento:
-
-![Diagrama Esquemático de T.A.I.L.S.](resources/schematic.png)
-
-
-### 🧠 Bloques Principales:
-1. **Controlador STM32F103C8T6:** Se utiliza cómo nucleo crentral una placa de desarrollo bluepill con el *STM32F103C8T6* cómo microcontrolador principal.
-
-![Diagrama Esquemático de T.A.I.L.S.](resources/sch03.png)
-
-2. **Control de Motores (Ejes X, Y, Z):** Se implementaron 3 zócalos para drivers de motores paso a paso **Pololu A4988**, incluyendo configuración de micro-pasos (MS1, MS2, MS3) y filtrado capacitivo en la alimentación de potencia.
-
-![Diagrama Esquemático de T.A.I.L.S.](resources/sch05.png)
-
-![Diagrama Esquemático de T.A.I.L.S.](resources/sch08.png)
-
-3. **Acondicionamiento de Sensores:** Entradas para 3 finales de carrera (End-Stops). Utiliza transistores PNP (**BC558**) para adaptar y proteger las señales lógicas de 3.3V que van hacia el STM32.
-
-![Diagrama Esquemático de T.A.I.L.S.](resources/sch07.png)
-![Diagrama Esquemático de T.A.I.L.S.](resources/sch01.png)
-4. **Gestión de Energía:** Etapa de regulación dual. A partir de la tensión de entrada principal (VCC), se extraen **5V** a través de un regulador lineal `LM7805` (para los servos y lógica general) y **3.3V** mediante un regulador ajustable `LM317` (para el STM32 y lógica de sensores).
-
-![Diagrama Esquemático de T.A.I.L.S.](resources/sch04.png)
-5. **Interfaz de Usuario y Salidas:** * LEDs indicadores de estado (`HOME`, `WAIT`, `FINISH`).
-   * LEDs testigos de tensión (`VCC`, `5V`, `3.3V`).
-
-![Diagrama Esquemático de T.A.I.L.S.](resources/sch06.png)
-   * Salida PWM dedicada de 5V para el actuador final (Gripper / Servo).
-   * Botón de Parada de Emergencia externo (E-STOP).
-   
-![Diagrama Esquemático de T.A.I.L.S.](resources/sch09.png)
-![Diagrama Esquemático de T.A.I.L.S.](resources/sch02.png)
+El diseño se hizo íntegramente en **KiCad**, con el objetivo de reemplazar el cableado sobre protoboard, reducir el ruido eléctrico y centralizar en una sola placa la potencia y las señales.
 
 ---
 
-## 🛤️ Diseño de la Placa (Layout)
+## 📐 Diagrama esquemático
 
-*(Aquí puedes colocar una captura del layout 2D de KiCad, mostrando el ruteo de las pistas)*
+El núcleo de la placa es una **Blue Pill (STM32F103C8T6)** montada en zócalo. El circuito se divide en bloques funcionales:
+
+![Diagrama esquemático de T.A.I.L.S.](resources/schematic.png)
+
+### 🧠 Bloques principales
+
+1. **Controlador STM32F103C8T6:** placa de desarrollo *Blue Pill* como microcontrolador principal, conectada por zócalo para poder reemplazarla.
+
+![Bloque del microcontrolador](resources/sch03.png)
+
+2. **Control de motores (ejes X, Y, Z):** tres zócalos para drivers de motores paso a paso **Pololu A4988**, con puentes de selección de micropaso (MS1, MS2, MS3) y capacitores de desacople en la alimentación de potencia (VMOT). El firmware trabaja en paso completo.
+
+![Drivers A4988](resources/sch05.png)
+
+![Conexión de los motores](resources/sch08.png)
+
+3. **Finales de carrera e indicación:** tres entradas para los sensores ópticos (señal, 3,3 V, GND), activas en bajo y con *pull-up* de 47 kΩ. Cada línea gobierna además un transistor PNP **BC558** que enciende un LED testigo cuando el sensor se activa, sin cargar la señal que lee el STM32.
+
+![Acondicionamiento de un final de carrera](resources/sch07.png)
+![Finales de carrera de los tres ejes](resources/sch01.png)
+
+4. **Alimentación:** a partir del riel de 12 V de una fuente AT (VCC, que alimenta VMOT de los A4988) se obtienen:
+   * **5 V** con un regulador lineal **KIA7805** (TO-220, con disipador), que alimenta el servo de la pinza, el LCD y la entrada del regulador de 3,3 V.
+   * **3,3 V** con un regulador ajustable **LM317** alimentado desde los 5 V (R1 = 330 Ω y preset de 1 kΩ), para la lógica de sensores y los LEDs.
+
+   La verificación térmica del KIA7805 está en el Anexo C del informe: el disipador montado alcanza en reposo y con la pinza cerrando en forma intermitente, pero no para mantenerla haciendo fuerza indefinidamente.
+
+![Etapa de alimentación](resources/sch04.png)
+
+5. **Interfaz de usuario y salidas:**
+   * LEDs de estado (`HOME`, `WAIT`, `FINISH`) y testigos de tensión (`VCC`, `5V`, `3.3V`).
+
+![LEDs de estado y testigos](resources/sch06.png)
+
+   * Salida PWM de 5 V para el servo de la pinza (PB9, TIM4 CH4).
+   * Entrada para el pulsador externo de parada de emergencia (PB15, EXTI de máxima prioridad).
+
+![Servo y parada de emergencia](resources/sch09.png)
+![Conectores](resources/sch02.png)
+
+---
+
+## 🛤️ Diseño de la placa (layout)
+
 ![Layout 2D de la PCB](resources/layout.png)
 
-### Consideraciones de Diseño:
-* **Planos de Masa (GND Copper Pours):** Se implementaron polígonos de masa para disipar calor y aislar el ruido de la etapa de conmutación de los motores.
-* **Trazas de Potencia:** Dimensionamiento adecuado de pistas para las líneas de VCC y VMOT de los drivers A4988.
-![Layout 2D de la PCB](resources/lay02.png)
+### Consideraciones de diseño
+* **Planos de masa:** polígonos de cobre en GND para disipar calor y aislar el ruido de la conmutación de los motores.
+* **Pistas de potencia:** mayor ancho en las líneas de VCC y VMOT de los drivers A4988.
+
+![Detalle del ruteo](resources/lay02.png)
 
 ---
 
 ## 📦 Modelo 3D
 
-*(Aquí puedes colocar un render 3D exportado directamente desde el visor 3D de KiCad)*
 ![Modelo 3D de la placa](resources/model.png)
 
-![Modelo 3D de la placa](resources/mod01.png)
-![Modelo 3D de la placa](resources/mod02.png)
-![Modelo 3D de la placa](resources/mod03.png)
-![Modelo 3D de la placa](resources/mod04.png)
-![Modelo 3D de la placa](resources/mod05.png)
+![Vista 3D 1](resources/mod01.png)
+![Vista 3D 2](resources/mod02.png)
+![Vista 3D 3](resources/mod03.png)
+![Vista 3D 4](resources/mod04.png)
+![Vista 3D 5](resources/mod05.png)
 
 ---
 
-## 📋 Lista de Materiales (BOM Principal)
-Se puede encontrar dentro de la carpeta [bom](./bom/ibom.html) para completar de forma interactiva y revisar todo acerca de la PCB en cuestión.
+## 📋 Lista de materiales (BOM)
+La lista interactiva está en [`bom/ibom.html`](./bom/ibom.html): permite ubicar cada componente en la placa y marcar los que ya se soldaron.
 
-![Layout 2D de la PCB](resources/boom.png)
+![Lista de materiales](resources/boom.png)
+
 ---
-*Para editar o visualizar el proyecto completo, abre el archivo `.kicad_pro` en KiCad versión 8.0 o superior.*
+*Para editar o visualizar el proyecto completo, abrir el archivo `.kicad_pro` en KiCad 8.0 o superior. La carpeta `Kicad-STM32-master/` es una biblioteca de terceros con los símbolos y huellas de la Blue Pill.*

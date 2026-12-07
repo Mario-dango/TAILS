@@ -12,9 +12,9 @@ Cada archivo contiene un arreglo de objetos (pasos), donde cada objeto define un
 [
     {
         "type": "MOV",
-        "x": 180,
+        "x": 300,
         "y": 45,
-        "z": 90,
+        "z": 30,
         "g": "A",
         "v": 60,
         "t": 1.5,

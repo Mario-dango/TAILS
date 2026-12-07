@@ -11,8 +11,8 @@ Contiene la clase `Model`, la cual provee los siguientes servicios al Controlado
 
 1. **Gestión de Hardware (PySerial):**
    * Escaneo de puertos COM disponibles en el sistema operativo.
-   * Apertura, cierre y mantenimiento de la conexión serial (por defecto a 115200 baudios).
-   * Envío seguro de tramas de texto codificadas en UTF-8 hacia el microcontrolador.
+   * Apertura, cierre y mantenimiento de la conexión serial (`connect_port` / `disconnect_port` / `is_connected`). Se abre a 115200 baudios, aunque el STM32 se conecta por USB CDC (puerto COM virtual), donde la velocidad configurada no limita la transferencia.
+   * Envío seguro de tramas (`send_data`) de texto codificadas en UTF-8 hacia el microcontrolador.
 
 2. **Gestión de Archivos (JSON):**
    * Guardado (`save_routine_to_file`): Serializa diccionarios de Python a formato `.json` estructurado para exportar las rutinas de movimiento.

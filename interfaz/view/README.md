@@ -85,15 +85,16 @@ Dock con cabecera propia: toggle, contador de líneas y estado del puerto.
 * `append_line(tag, mensaje)`: formatea con timestamp y etiqueta coloreada. `TAG_COLORS` cubre `INFO / TX / RX / OK / WARN / ERR / ERROR / ALERTA`.
 * `clear_console()`: limpia el texto **y** resetea el contador de la cabecera.
 * `set_port(texto)`: muestra el puerto abierto y su configuración.
-* `input_console`: línea de entrada para comandos manuales (ej: `:#X100`).
+* `input_console`: línea de entrada para comandos manuales (ej: `:#X100`), con historial navegable con `↑` / `↓` (`CommandLineEdit`, hasta 46 comandos, sin repetidos consecutivos).
+* El panel vive dentro de un `QDockWidget` (`console_dock`): se puede mover arriba o abajo, desprender de la ventana o cerrar, y `View` guarda su posición entre sesiones.
 
 ---
 
 ## 🎯 7. `tab_calibration.py` (Pestaña Calibración)
 **Clase: `CalibrationTab(QWidget)`**
 Controles para la puesta a punto y referenciado del robot.
-* **Inicialización:** `HOME ALL` (búsqueda física de ceros) y `Set Zero Here` (offset lógico).
-* **Garra:** campos para definir los ángulos de apertura y cierre del servo, con un `GripRange` que muestra el recorrido resultante.
+* **Inicialización:** `HOME ALL` (búsqueda física de ceros) y `Set Zero Here` (offset lógico). Son `ActionButton`: un botón con dos rótulos propios (título y comando, `:-H` / `:-Z`). El título se cambia con `set_title()` —el controlador lo pasa a *HOME OK* al calibrar—; antes se reescribía el texto nativo del `QPushButton` y quedaba superpuesto al rótulo.
+* **Garra:** campos para definir los ángulos de apertura y cierre del servo, con un `GripRange` que muestra el recorrido resultante. Tienen un `QIntValidator` de `ANGULO_MIN` a `ANGULO_MAX` (0–180) y hasta 3 caracteres, así que no aceptan el signo menos.
 * **Enable:** checkbox para habilitar/deshabilitar la etapa de potencia.
 
 ---

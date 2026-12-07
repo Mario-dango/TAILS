@@ -13,12 +13,14 @@ El código está estrictamente modularizado para garantizar escalabilidad y fác
 * ⚙️ **/model**: Gestiona la conexión de bajo nivel con el hardware (Puertos COM) y el sistema de archivos (JSON).
 * 📁 **/rutinas**: Directorio de almacenamiento por defecto para las rutinas de aprendizaje (`.json`).
 * 🖼️ **/images**: Contiene los assets visuales (iconos, capturas) para el "Modo Kawaii" y la UI en general.
-* 🧪 **/tests**: Suite de pruebas automatizadas (`pytest` + `pytest-qt`), mocks de hardware y plan de pruebas manuales.
+* 🧪 **/tests**: Suite de pruebas automatizadas (`pytest` + `pytest-qt`, 117 pruebas), emulador de hardware y un plan de pruebas manuales con el robot.
 * 📄 **`main.py`**: Punto de entrada (Entry Point) de la aplicación.
 * 💅 **`style.css`**: Hoja de estilos global (tema oscuro "Instrument Dark").
 * 📦 **`requirements.txt`**: Dependencias del proyecto.
 
 ## 🚀 Instalación y Ejecución
+
+Requiere Python 3.10 o superior.
 
 ```bash
 pip install -r requirements.txt
@@ -31,6 +33,21 @@ python main.py
 Las rutas de iconos y estilos están ancladas al propio módulo, así que la aplicación también levanta correctamente si se la lanza desde la raíz del repositorio (`python interfaz/main.py`).
 
 **Tipografías (opcional):** el tema usa *IBM Plex Sans* e *IBM Plex Mono*. Si no están instaladas, Qt cae a Segoe UI / Consolas sin ningún otro efecto.
+
+## 🧭 Flujo de uso
+
+1. **Conectar:** elegir el puerto COM en la barra superior y pulsar *Conectar*. Sin conexión, los botones que mueven el robot quedan deshabilitados.
+2. **Calibración:** *HOME ALL* (`:-H`) referencia los tres ejes con los finales de carrera; el botón pasa a *HOME OK* cuando la telemetría informa el robot calibrado. Acá también se fijan los ángulos de apertura y cierre de la pinza (0–180°; un valor fuera de rango se rechaza en la interfaz y no se envía).
+3. **Aprendizaje:** mover el brazo con el *jogging* (botones o teclado), *Capturar punto* y editar la tabla (nombre, pinza, velocidad, espera). *Guardar rutina JSON* la exporta a `rutinas/`.
+4. **Ejecución:** cargar un JSON y usar *Play*, *Pausa*, *Repetir* o *Detener*. El panel *Secuencia* resalta el paso en curso.
+
+La **parada de emergencia** (`Esc` o el botón rojo) está siempre visible en el panel izquierdo; tras un E-STOP hay que *Rearmar* (`:-R`) y volver a calibrar.
+
+## 💻 Terminal de comandos
+
+La terminal es un panel acoplado abajo (se puede mostrar u ocultar desde la barra superior, plegar o desprender de la ventana). Registra cada comando enviado (`TX`), cada respuesta del firmware (`RX`) y los avisos de la propia interfaz (`INFO`, `WARN`, `ERROR`), con la hora. Las tramas `STATUS` de telemetría no se muestran para no saturarla.
+
+Desde la línea de entrada se pueden mandar comandos a mano (por ejemplo `:-?` para la ayuda del firmware o `:#X100Y50`); `↑` y `↓` recorren el historial. El protocolo completo está en [`../programa/README.md`](../programa/README.md).
 
 ## ⌨️ Atajos de teclado
 
@@ -61,4 +78,6 @@ A ese piso se le **suma la espera propia de cada paso** — la columna `ESPERA s
 python -m pytest
 ```
 
-Ver [`tests/README.md`](tests/README.md) para el detalle de la estrategia de QA y [`tests/manual/test_plan.md`](tests/manual/test_plan.md) para los casos de prueba con hardware real.
+La suite tiene **117 pruebas** y no necesita el robot conectado. En una máquina sin pantalla (por ejemplo, integración continua) se corre con `QT_QPA_PLATFORM=offscreen`.
+
+Ver [`tests/README.md`](tests/README.md) para el detalle de la estrategia de QA y [`tests/manual/test_plan.md`](tests/manual/test_plan.md) para el plan de pruebas con hardware real.
