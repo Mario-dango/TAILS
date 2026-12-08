@@ -1,43 +1,60 @@
 # 📚 Documentación y Recursos Técnicos - T.A.I.L.S.
 
-Este directorio centraliza la base de conocimientos, la literatura técnica y la investigación que respaldan el desarrollo del brazo robótico T.A.I.L.S.
-
-Tener la documentación organizada es un pilar fundamental en este proyecto, ya que asegura su reproducibilidad, facilita el mantenimiento de la electrónica y el software, y sirve como material de estudio o consulta para futuras implementaciones.
+Este directorio reúne el informe técnico del proyecto, las hojas de datos de los componentes, las fotos del prototipo y las consignas de la cátedra.
 
 ---
 
-## 🗂️ Contenido del Directorio
+## 🗂️ Contenido
 
-### 1. 📄 Hojas de Datos (Datasheets)
-Recopilación de las especificaciones oficiales de los fabricantes para los componentes críticos del hardware. Es esencial para comprender los límites eléctricos, el mapeo de pines y el comportamiento térmico del circuito.
-* **Procesamiento:** Microcontrolador STM32F103C8T6 (Bluepill) y manuales de referencia de la arquitectura ARM Cortex-M3.
-* **Drivers y Potencia:** Especificaciones del controlador de motores paso a paso Pololu A4988 y los reguladores de tensión (LM7805, LM317).
-* **Acondicionamiento Lógico:** Transistores BJT PNP BC558 y diodos de protección.
-* **Actuadores:** Curvas de torque y consumo de los motores utilizados en los ejes X, Y, Z y el actuador final (Garra).
-
-### 2. 📘 Documentación General del Proyecto
-Guías operativas y arquitectura del ecosistema T.A.I.L.S.
-* **Manual de Usuario de la GUI:** Explicación detallada de la interfaz gráfica, conexión de puertos COM, uso de la pestaña de aprendizaje, y ejecución de rutinas JSON.
-* *(Espacio reservado para futuras guías de integración, cuadernillos de actividades, o diagramas de arquitectura de sistemas).*
-
-### 3. 📑 Informe Técnico (Technical Report)
-> 🚧 **Estado:** *En fase de redacción.*
-
-El documento central que profundizará en la ingeniería dura detrás de T.A.I.L.S. En próximas actualizaciones, este informe abarcará:
-* **Cinemática:** Análisis geométrico y matemático de los 3 Grados de Libertad (Directa e Inversa).
-* **Diseño Electrónico:** Justificación de componentes, cálculos de disipación de potencia y análisis de señales.
-* **Arquitectura de Software:** Diagramas de flujo del firmware (HAL C++) y del patrón MVC en Python.
-* **Aseguramiento de Calidad (QA):** Matrices de prueba, resultados de la automatización de la UI y rendimiento de los Mocks de hardware.
+| Ruta | Qué hay |
+| :--- | :--- |
+| [`Informe_LaTeX/`](./Informe_LaTeX) | **Informe técnico** del proyecto en LaTeX (fuentes y paquete para Overleaf). |
+| [`datasheets/`](./datasheets) | Hojas de datos de los componentes usados. |
+| [`Fotos/`](./Fotos) | Fotos del desarrollo y del prototipo; `extra/` reúne las del montaje y el robot terminado, y `motores/` las de los motores. |
+| `Diagrama de Bloques.png` | Diagrama de bloques del sistema. |
+| `conf_pines_stm32f103c8t6.png` | Asignación de pines del STM32 exportada de STM32CubeMX. |
+| `Consignas.docx` | Consignas del trabajo integrador de la cátedra. |
+| `Informe.docx` | Primera versión del informe, previa a la versión en LaTeX. |
 
 ---
 
-## 🔗 Enlaces Rápidos y Archivos Destacados
+## 📑 Informe técnico
 
-*(Añadir aquí links directos a los PDFs o archivos Markdown una vez que estén cargados en el repositorio)*
+El informe sigue la plantilla de la cátedra *Microcontroladores y Electrónica de Potencia* y cubre:
 
-* [Abrir Carpeta de Datasheets](./datasheets/)
-* [📄 Leer Manual de Operación (Próximamente)](#)
-* [📑 Leer Informe Técnico (Próximamente)](#)
+1. Introducción y objetivos.
+2. Esquema tecnológico y arquitectura de software (MVC).
+3. Detalle de cada módulo de hardware: microcontrolador, motores y drivers, servo, finales de carrera, parada de emergencia, LCD, alimentación, placa y mecánica.
+4. Funcionamiento general y máquina de estados.
+5. Programación: reloj, generación de pasos, rampa trapezoidal, *homing*, interrupciones, PWM, USB e interfaz gráfica.
+6. Etapas de montaje y ensayos.
+7. Resultados: cumplimiento de la consigna, consumo eléctrico y especificaciones finales.
+8. Conclusiones y perspectivas de mejora.
+
+Anexos: pinout y conexiones (A), protocolo de comandos (B), cálculos con la verificación térmica de los reguladores (C), pruebas automatizadas (D), código fuente (E), y PCB y lista de materiales (F).
+
+### Compilar
+* **Overleaf:** *New Project → Upload Project* con `Informe_LaTeX/Informe_TAILS_overleaf.zip`, compilador **pdfLaTeX**, documento principal `main.tex`.
+* **Local:** desde `Informe_LaTeX/fuente/`, compilar `main.tex` con pdfLaTeX + BibTeX (por ejemplo `latexmk -pdf main.tex`).
+
+Las fuentes `.tex` de `fuente/` son la versión de referencia; el `.zip` se genera a partir de ellas. Ver [`Informe_LaTeX/fuente/LEEME.md`](./Informe_LaTeX/fuente/LEEME.md) para la estructura del proyecto y [`Informe_LaTeX/fuente/figuras/LEEME.md`](./Informe_LaTeX/fuente/figuras/LEEME.md) para el origen de cada figura.
 
 ---
-*La documentación técnica se actualiza a medida que el proyecto avanza de fase (Hardware -> Firmware -> Software).*
+
+## 📄 Hojas de datos (`datasheets/`)
+
+| Archivo | Componente |
+| :--- | :--- |
+| `stm32f103c8.pdf` | Microcontrolador STM32F103C8T6 (Blue Pill) |
+| `A4988-Stepper-Motor-Driver-*.{jpg,png}` | Driver de motor paso a paso A4988 (pinout y esquema del módulo) |
+| `drv8825.pdf` | Driver DRV8825 (alternativa compatible pin a pin con el A4988) |
+| `17PM-K049U-NMB.pdf` | Motor paso a paso NMB 17PM-K049U (1,8°) |
+| `PM42L-048-HHC9.pdf` | Motor paso a paso PM42L-048 |
+| `SG903.jpg` | Servo de la pinza |
+| `KIA7805AP.PDF` | Regulador lineal de 5 V |
+| `LM117 (1).PDF` | Regulador ajustable LM117/LM317 (3,3 V) |
+| `BC557.PDF` | Transistores PNP BC556–BC558 (indicación de finales de carrera) |
+| `LCD1602_I2C_Module.pdf` | Display LCD 16x2 con adaptador I²C (PCF8574) |
+
+---
+*La documentación de cada parte del código está en el README de su carpeta: [`interfaz/`](../interfaz), [`programa/`](../programa), [`PCB/`](../PCB) y [`diseño 3D/`](../diseño%203D).*

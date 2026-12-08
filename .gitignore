@@ -61,12 +61,17 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
+# Archivos de bloqueo de Office (se crean mientras el documento está abierto)
+~$*
+
 # ==========================
 # KiCad (Diseño de PCB)
 # ==========================
 # Carpetas de autoguardado y caché
 *-backups/
-fp-info-cache/
+fp-info-cache
+# Preferencias locales del proyecto (ventanas, capas visibles)
+*.kicad_prl
 
 # Archivos de Backup de esquemáticos y PCBs
 *.bak
@@ -87,6 +92,31 @@ fp-info-cache/
 *.xml   
 
 # ==========================
+# LaTeX (Informe)
+# ==========================
+# Temporales de compilación (se regeneran al compilar)
+*.aux
+*.bbl
+*.blg
+*.toc
+*.lof
+*.lot
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.nav
+*.snm
+*.vrb
+# PDF compilado localmente (se regenera desde fuente/)
+Documentación/Informe_LaTeX/fuente/*.pdf
+# Borrador PDF generado (no versionar; se regenera con pdfLaTeX)
+Documentación/Informe_LaTeX/Informe_TAILS_borrador.pdf
+
+# ==========================
 # Qodo / Otros
 # ==========================
 .qodo
+/interfaz/rutinas
+interfaz/images/icons/baedae95-4146-4946-b76b-af9d178956d8 - copia.jpg
+interfaz/images/icons/baedae95-4146-4946-b76b-af9d178956d8.jpg

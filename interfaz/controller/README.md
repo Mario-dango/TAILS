@@ -31,9 +31,10 @@ Especialista en la comunicación USB bidireccional entre la PC y el STM32.
 ## ⚙️ 3. `movement_manager.py` (Gestor de Movimiento)
 **Clase: `MovementManager`**
 Traduce las interacciones humanas en la pestaña "Aprendizaje" a movimientos cinemáticos.
-* `handle_jog(axis, direction)`: Lee las flechas de la interfaz, suma/resta los grados configurados y ordena el movimiento manual (Jogging).
+* `handle_jog(axis, direction)`: Lee las flechas de la interfaz, suma/resta el incremento elegido (1, 10 o 50 **pasos**), acota el resultado a `[0, tope]` del eje y envía `:#<eje><n>`. Si el eje ya está en el extremo no reenvía el comando: solo avisa en la consola.
 * `handle_home()` / `handle_set_zero()`: Ejecutan los comandos de inicialización (`:-H` y `:-Z`).
-* `handle_gripper(action)`: Cambia el estado dinámico de la pinza (Abierta/Cerrada).
+* `handle_gripper(action)`: Abre o cierra la pinza (`:#A` / `:#C`).
+* `send_grip_angle(letra, campo, nombre)`: Envía `:-A` / `:-P` solo si el ángulo es un entero de 0 a 180; si no, registra un `ERROR` y no manda nada (el firmware convertía un negativo en un ángulo enorme).
 * `emergency_stop()`: Botón del pánico (`:-S`).
 * `update_lcds()`: Refresca las pantallas numéricas de la UI consultando la memoria global del `MainController`.
 
@@ -53,4 +54,4 @@ Maneja la captura de datos y la creación de secuencias lógicas (Rutinas).
 Es el motor de automatización. Lee los archivos JSON y los reproduce paso a paso simulando un CNC.
 * `load_routine_dialog()` / `preview_loaded_routine()`: Interfaz de carga de archivos de Windows y volcado de previsualización en la consola.
 * `start_execution()` / `pause_execution()` / `stop_execution()`: Controlan el estado del ciclo automático.
-* `execute_next_step()`: **El Metrónomo**. Función conectada a un `QTimer` que, a intervalos regulares (ej: 1500ms), extrae el siguiente bloque del archivo JSON cargado, arma el comando (ej: `:#X50Y10Z0|C`) y lo envía al robot, actualizando la barra de progreso.
+* `execute_next_step()`: **El Metrónomo**. Función conectada a un `QTimer` de un solo disparo que extrae el siguiente paso del JSON cargado, lo recorta a los topes de cada eje, arma el comando (ej: `:#X50Y10Z0V060|C`) y lo envía al robot, actualizando la barra de progreso. Después se reprograma con 1500 ms más la espera `t` de ese paso. Si la telemetría informa `E:1` (E-STOP), la secuencia se detiene sola.

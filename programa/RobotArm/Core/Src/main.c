@@ -50,12 +50,25 @@
 StepperMotor motors[NUM_MOTORS];
 
 // Buffers de Comunicación (Compartidos con comm_manager y robot_logic)
-uint8_t flagUsb = 0;       // Se pone en 1 desde usbd_cdc_if.c
+// flagUsb es volatile: lo pone en 1 la ISR de recepción USB y lo sondea el bucle
+// principal. Sin el calificador el compilador puede cachearlo en un registro y
+// el bucle no se entera nunca de que llegó un comando.
+volatile uint8_t flagUsb = 0;       // Se pone en 1 desde usbd_cdc_if.c
+
+// buffer_rx queda SIN volatile a propósito: se lo pasa a atoi(), BuscarValor() y
+// CDC_FS_Substring(), que reciben char*, y calificarlo dispararía "discards
+// volatile qualifier" en toda la cadena. La sincronización real la da flagUsb:
+// la ISR llena el buffer y recién después lo señaliza, y el bucle sólo lee el
+// buffer cuando ve el flag levantado.
 char buffer_rx[40];
 char buffer_tx[80];
 char buffer_data[4][6];
 
-int contSeconds = 0;
+// volatile: lo incrementa la ISR de TIM3 (1 Hz) y lo leen los busy-wait del
+// homing en motor_driver.c. Sin volatile el compilador cachea el valor en un
+// registro, la condición `contSeconds < TIMEOUT_SEC` no cambia nunca y la
+// rutina de homing queda colgada para siempre en STATE_HOMING.
+volatile int contSeconds = 0;
 
 // Variables para LCD (Estéticas del Main)
 // Nota: estadoGarra se maneja internamente en gripper_driver,
@@ -65,9 +78,17 @@ extern uint8_t estadoGarra; // Traída del driver si la definiste global allá, 
 // Asegúrate de tener acceso a la variable global
 extern volatile uint8_t robotState;
 
+// Bandera de fallo de homing (definida en robot_logic.c): si != 0, parpadeamos el
+// LED de Home físico para avisar el error también en la placa.
+extern volatile uint8_t homingFailed;
+
 // 0: Muestra "???", 1: Muestra coordenadas "000"
 uint8_t robotCalibrated = 0;
 extern uint8_t estadoGarra; // Traída de gripper_driver.c
+
+// Marca de tiempo (HAL_GetTick) hasta la cual el LCD muestra el aviso de
+// "Comunicación USB establecida". La fija el handler del handshake :-I.
+volatile uint32_t usbGreetingUntil = 0;
 
 /* USER CODE END PV */
 
@@ -144,6 +165,11 @@ int main(void)
   motors[1] = (StepperMotor){ StepM_Y_GPIO_Port, StepM_Y_Pin, DirM_Y_GPIO_Port, DirM_Y_Pin, 0, 0, 1, 0, 0, 0, 0, 1 };
   motors[2] = (StepperMotor){ StepM_Z_GPIO_Port, StepM_Z_Pin, DirM_Z_GPIO_Port, DirM_Z_Pin, 0, 0, 1, 0, 0, 0, 0, 1 };
 
+  // Completa los campos de rampa (minVelocity, accelRate, targetVelocity) que el
+  // initializer de arriba deja en 0. Debe ir DESPUÉS de asignar los structs
+  // (no toca puertos/pines) y ANTES de arrancar TIM2.
+  Motor_Init();
+
   // 5. TIMERS
   HAL_TIM_Base_Start_IT(&htim2); // Timer de Pasos (Driver Motor)
   HAL_TIM_Base_Start_IT(&htim3); // Timer auxiliar segundos
@@ -188,6 +214,10 @@ int main(void)
 		      lcd_timer = HAL_GetTick();
 		  }
 	  }
+
+	  // Reporta por USB el origen del último evento de interrupción (botón físico,
+	  // :-S por software, o qué fin de carrera). Fuera de la ISR para no bloquear.
+	  Robot_ReportInterrupts();
 
 	  Robot_UpdateTelemetry();
     /* USER CODE END WHILE */
@@ -250,8 +280,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
 	}
 	// Timer de conteo de segundos (Baja frecuencia)
 	if (htim->Instance == TIM3){
-		extern int contSeconds; // Variable definida en motor_driver.c u otro
-		contSeconds++;
+		contSeconds++;   // declarado arriba en este mismo archivo
 	}
 }
 
@@ -272,6 +301,13 @@ void Actualizar_LCD(void) {
     // Refrescamos cada 300ms
     if (HAL_GetTick() - lcd_timer > 300) {
         lcd_timer = HAL_GetTick();
+
+        // PARPADEO DE ERROR DE HOMING: si el homing falló, hacemos titilar el LED de
+        // Home (~1.6 Hz). Tiene prioridad de aviso incluso sin PC conectada.
+        if (homingFailed) {
+            HAL_GPIO_TogglePin(Home_led_GPIO_Port, Home_led_Pin);
+        }
+
         Lcd_Clear(); // Limpiamos todo
         // ============================================================
         // PRIORIDAD 1: PANTALLA DE EMERGENCIA
@@ -288,6 +324,19 @@ void Actualizar_LCD(void) {
             HAL_GPIO_TogglePin(Wait_led_GPIO_Port, Wait_led_Pin);
 
             return; // Salimos. No mostramos coordenadas ni nada más.
+        }
+
+        // ============================================================
+        // PRIORIDAD 2: AVISO DE COMUNICACIÓN USB (handshake :-I)
+        // ============================================================
+        // Mientras la ventana temporal esté vigente, avisamos que la PC
+        // estableció la comunicación. No es bloqueante: al vencer, sigue solo.
+        if (HAL_GetTick() < usbGreetingUntil) {
+            Lcd_Set_Cursor(1,1);
+            Lcd_Send_String("Comunicacion USB");
+            Lcd_Set_Cursor(2,1);
+            Lcd_Send_String("Establecida OK");
+            return;
         }
 
         // Renglón 1: Fijo

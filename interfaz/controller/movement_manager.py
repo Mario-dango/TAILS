@@ -6,6 +6,17 @@ control de la garra, velocidad y parada de emergencia.
 
 from PyQt5.QtWidgets import QMessageBox
 
+# Recorrido real de cada eje, en pasos. Es la misma fuente de verdad que usa la
+# validación de la tabla de rutina y el visualizador del panel izquierdo.
+from view.ui_widgets import RANGO_X, RANGO_Y, RANGO_Z
+from view.tab_calibration import ANGULO_MIN, ANGULO_MAX
+
+# Tope de cada eje para el jogging. El final de carrera sólo protege el extremo
+# de HOME: del otro lado no había nada, ni acá ni en el firmware, y el brazo
+# seguía de largo pasándose de X=580 / Y=130 / Z=60.
+TOPES_EJE = {'x': RANGO_X, 'y': RANGO_Y, 'z': RANGO_Z}
+
+
 class MovementManager:
     def __init__(self, main_controller):
         self.app = main_controller
@@ -23,13 +34,11 @@ class MovementManager:
         self.view.chk_enable.toggled.connect(self.handle_enable_motor)
         
         # --- CONFIG GARRA (Ángulos) ---
-        # Usamos lambdas para capturar el texto de los inputs al momento del click
+        # Usamos lambdas para leer el texto de los inputs al momento del click
         self.view.btn_set_open.clicked.connect(
-            lambda: self.send_cmd(f":-A{self.view.input_angle_open.text()}")
-        )
+            lambda: self.send_grip_angle('A', self.view.input_angle_open, "apertura"))
         self.view.btn_set_close.clicked.connect(
-            lambda: self.send_cmd(f":-P{self.view.input_angle_close.text()}")
-        )
+            lambda: self.send_grip_angle('P', self.view.input_angle_close, "cierre"))
 
         # --- JOGGING (Movimiento Manual) ---
         # Conectamos cada flecha a la función genérica handle_jog
@@ -52,8 +61,9 @@ class MovementManager:
         self.view.slider_speed.valueChanged.connect(self.handle_speed_change)
         self.view.slider_speed.sliderReleased.connect(self.send_speed_command)
 
-        # --- STOP EMERGENCIA ---
+        # --- STOP EMERGENCIA / REARMAR ---
         self.view.btn_estop.clicked.connect(self.emergency_stop)
+        self.view.btn_rearm.clicked.connect(self.rearm)
 
     # --- FUNCIONES HELPER ---
     def send_cmd(self, cmd):
@@ -75,16 +85,24 @@ class MovementManager:
             self.log("ERROR", "Conecta el robot primero.")
             return
 
-        # 1. Obtener incremento seleccionado en la UI (1°, 10°, 50°)
-        step_deg = self.view.step_group.checkedId()
-        
+        # 1. Obtener incremento seleccionado en la UI (1, 10 o 50 PASOS)
+        step_pasos = self.view.step_group.checkedId()
+
         # 2. Calcular nueva posición basada en la memoria global del Jefe
         current_val = self.app.current_pos[axis]
-        new_val = current_val + (step_deg * direction)
-        
-        # (Opcional) Limitar rangos básicos para no romper la lógica visual
-        if new_val < 0: new_val = 0
-        
+        tope = TOPES_EJE[axis]
+        new_val = current_val + (step_pasos * direction)
+
+        # LÍMITES ARTICULARES: acotamos a [0, tope]. Si ya estábamos en el
+        # extremo no reenviamos el mismo comando —sólo avisamos—: repetir un
+        # destino ya alcanzado no mueve nada y ensucia la consola.
+        new_val = max(0, min(tope, new_val))
+        if new_val == current_val:
+            extremo = "tope" if direction > 0 else "cero"
+            self.log("WARN", "Eje %s ya está en su %s (%d pasos)."
+                     % (axis.upper(), extremo, current_val))
+            return
+
         # 3. Actualizar registro interno global
         self.app.current_pos[axis] = new_val
         
@@ -116,6 +134,23 @@ class MovementManager:
         cmd = f":#{action}" 
         self.send_cmd(cmd)
 
+    def send_grip_angle(self, letra, campo, nombre):
+        """Envía :-A / :-P sólo si el ángulo es un entero entre 0 y 180.
+
+        El firmware lee el número con atoi() y lo pasa a uint16_t: un valor
+        negativo daba la vuelta (-10 -> 65526) y el servo terminaba en 180°.
+        """
+        texto = campo.text().strip()
+        try:
+            angulo = int(texto)
+        except ValueError:
+            angulo = None
+        if angulo is None or not ANGULO_MIN <= angulo <= ANGULO_MAX:
+            self.log("ERROR", "Ángulo de %s inválido (%r): debe ser un entero de %d a %d."
+                     % (nombre, texto, ANGULO_MIN, ANGULO_MAX))
+            return
+        self.send_cmd(f":-{letra}{angulo}")
+
     def handle_home(self):
         """Ejecuta la secuencia de Homing físico"""
         self.send_cmd(":-H")
@@ -140,6 +175,14 @@ class MovementManager:
             self.log("ALERTA", "STOP ENVIADO")
         else:
             self.log("ERROR", "Robot no conectado (STOP fallido).")
+
+    def rearm(self):
+        """Libera el bloqueo de parada de emergencia (envía :-R)"""
+        if self.model.is_connected():
+            self.send_cmd(":-R")
+            self.log("INFO", "REARMADO (:-R). Recalibrar antes de operar.")
+        else:
+            self.log("ERROR", "Robot no conectado (rearme fallido).")
 
     # --- VELOCIDAD ---
     def handle_speed_change(self, value):

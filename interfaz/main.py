@@ -20,7 +20,7 @@ Este proyecto sigue estrictamente el patrón de arquitectura de software MVC
 """
 
 import sys # Proporciona variables y funciones para interactuar con el sistema operativo (ej. argumentos y cierre de procesos)
-from PyQt5.QtWidgets import QApplication # Clase fundamental de PyQt5 que gestiona el flujo de control, eventos y configuración de la GUI
+import PyQt5.QtWidgets # Clase fundamental de PyQt5 que gestiona el flujo de control, eventos y configuración de la GUI
 from controller.main_controller import MainController # Solo necesitamos importar el Controlador, él se encarga de inicializar el resto del sistema
 
 # Verificamos si este script se está ejecutando directamente como programa principal
@@ -28,7 +28,7 @@ if __name__ == "__main__":
     
     # 1. Inicializamos la aplicación gráfica de Qt. 
     # sys.argv pasa los posibles argumentos de la línea de comandos al motor de Qt.
-    app = QApplication(sys.argv)
+    app = PyQt5.QtWidgets.QApplication(sys.argv)
     
     # 2. Instanciamos el Controlador principal.
     # Al momento de crearse, el Controller automáticamente en su __init__:
