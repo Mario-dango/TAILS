@@ -57,20 +57,52 @@ El núcleo de la placa es una **Blue Pill (STM32F103C8T6)** montada en zócalo. 
 ### Consideraciones de diseño
 * **Planos de masa:** polígonos de cobre en GND para disipar calor y aislar el ruido de la conmutación de los motores.
 * **Pistas de potencia:** mayor ancho en las líneas de VCC y VMOT de los drivers A4988.
+* **Motores PaP bipolares:** cada motor se conecta a su driver A4988 mediante un conector SIL de 4 pines:
+   * `J1` → eje X (base).
+   * `J3` → eje Y (hombro).
+   * `J4` → eje Z (codo).
 
 ![Detalle del ruteo](resources/lay02.png)
+
+### Indicadores LED y salidas de tensión
+* **Salidas de tensión:** la placa expone las dos tensiones reguladas: la salida de la izquierda entrega 5 V y la de la derecha, 3,3 V.
+* **LEDs de estado:** tres LEDs muestran los estados `HOME`, `WAIT` y `FINISH`.
+
+![Salidas de tensión y LEDs](resources/lay03.png)
+
+### Entrada de alimentación
+* **Bornera de 12 V:** una bornera señalizada recibe los 12 V de la fuente, que alimentan directamente los motores (VMOT) y la etapa de regulación (5 V con el KIA7805 y, a partir de ellos, 3,3 V con el LM317).
+* **Mejora posible:** reemplazar los reguladores lineales por convertidores *step-down* para mejorar la eficiencia energética y reducir el calor en el disipador.
+
+![Entrada de alimentación](resources/lay04.png)
+
+### Microcontrolador y pulsadores
+* **Blue Pill:** procesa las señales y maneja la comunicación por USB con la PC.
+* **Pulsadores:** la placa tiene un pulsador de parada de emergencia, que también puede llevarse a un botón externo por el conector SIL `J18`, y el pulsador de reset del microcontrolador.
+
+![Microcontrolador y pulsadores](resources/lay05.png)
 
 ---
 
 ## 📦 Modelo 3D
 
+Vista 1: cara superior de la PCB.
 ![Modelo 3D de la placa](resources/model.png)
 
-![Vista 3D 1](resources/mod01.png)
-![Vista 3D 2](resources/mod02.png)
-![Vista 3D 3](resources/mod03.png)
-![Vista 3D 4](resources/mod04.png)
-![Vista 3D 5](resources/mod05.png)
+Vista 2.
+![Vista 3D 2](resources/mod01.png)
+
+Vista 3.
+![Vista 3D 3](resources/mod02.png)
+
+Vista 4.
+![Vista 3D 4](resources/mod03.png)
+
+Vista 5: cara inferior del layout.
+![Vista 3D 5](resources/mod04.png)
+
+Vista 6: renderizado superior.
+![Vista 3D 6](resources/mod05.png)
 
 ---
 
