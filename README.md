@@ -84,4 +84,12 @@ El informe completo (diseño, cálculos, programación, ensayos y resultados) es
 
 ---
 
+## 📄 Licencia
+
+El firmware, la interfaz, la PCB, las piezas 3D propias y la documentación se distribuyen bajo licencia **MIT** (ver [`LICENSE`](./LICENSE)).
+
+La excepción es la estructura base del brazo en `diseño 3D/jackyltle_Structure/`, que pertenece a su autor y mantiene su licencia original **CC BY-NC** (atribución, sin uso comercial).
+
+---
+
 Hecho con ❤️ y mucho café en Mendoza, Argentina.
